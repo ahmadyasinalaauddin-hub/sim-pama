@@ -1,0 +1,281 @@
+{
+  "theme": {
+    "concept": "Klinik Modern yang Hangat (Warm Modern Maternal-Neonatal Clinical Intelligence)",
+    "mode": "light_and_dark_supported",
+    "default_mode": "light",
+    "theme_switch_strategy": "class-based on html element using next-themes / local state, respecting prefers-color-scheme"
+  },
+  "colors": {
+    "surfaces": [
+      {
+        "name": "page",
+        "kind": "solid",
+        "bg": "#FBF6EE",
+        "on_bg": "#1F2A2E",
+        "on_bg_muted": "#526268",
+        "roles": {
+          "border": "#E6DDD0",
+          "link": "#0F5C63",
+          "accent_highlight": "#14808A"
+        }
+      },
+      {
+        "name": "card",
+        "kind": "solid",
+        "bg": "#FFFFFF",
+        "on_bg": "#1F2A2E",
+        "on_bg_muted": "#526268",
+        "roles": {
+          "border": "#E6DDD0",
+          "header_bg": "#F5EFE6",
+          "zebra_row": "#FAF7F2"
+        }
+      },
+      {
+        "name": "sidebar",
+        "kind": "solid",
+        "bg": "#0F5C63",
+        "on_bg": "#FFFFFF",
+        "on_bg_muted": "#D6EEEF",
+        "roles": {
+          "active_bg": "#14808A",
+          "hover_bg": "#1A6B73",
+          "border": "#1A6B73",
+          "badge_bg": "#D6EEEF",
+          "badge_text": "#0F5C63"
+        }
+      },
+      {
+        "name": "header",
+        "kind": "solid",
+        "bg": "#FFFFFF",
+        "on_bg": "#1F2A2E",
+        "on_bg_muted": "#526268",
+        "roles": {
+          "border": "#E6DDD0"
+        }
+      },
+      {
+        "name": "dark_page",
+        "kind": "solid",
+        "bg": "#0A2427",
+        "on_bg": "#F5EFE6",
+        "on_bg_muted": "#A2BEC2",
+        "roles": {
+          "border": "#184246",
+          "link": "#4ECDC4"
+        }
+      },
+      {
+        "name": "dark_card",
+        "kind": "solid",
+        "bg": "#0F3236",
+        "on_bg": "#F5EFE6",
+        "on_bg_muted": "#A2BEC2",
+        "roles": {
+          "border": "#184246",
+          "header_bg": "#123D42",
+          "zebra_row": "#12393D"
+        }
+      },
+      {
+        "name": "dark_sidebar",
+        "kind": "solid",
+        "bg": "#081E21",
+        "on_bg": "#FFFFFF",
+        "on_bg_muted": "#8AAEB3",
+        "roles": {
+          "active_bg": "#144D53",
+          "hover_bg": "#0E363A",
+          "border": "#123D42",
+          "badge_bg": "#144D53",
+          "badge_text": "#D6EEEF"
+        }
+      },
+      {
+        "name": "badge_success",
+        "kind": "solid",
+        "bg": "#E8F5EF",
+        "on_bg": "#1E6B43",
+        "on_bg_muted": "#2E7D53"
+      },
+      {
+        "name": "badge_warning",
+        "kind": "solid",
+        "bg": "#FCF4E4",
+        "on_bg": "#8A5B0A",
+        "on_bg_muted": "#A16D12"
+      },
+      {
+        "name": "badge_danger",
+        "kind": "solid",
+        "bg": "#FBEAEA",
+        "on_bg": "#962115",
+        "on_bg_muted": "#B02E20"
+      },
+      {
+        "name": "badge_teal",
+        "kind": "solid",
+        "bg": "#D6EEEF",
+        "on_bg": "#0F5C63",
+        "on_bg_muted": "#14808A"
+      },
+      {
+        "name": "badge_coral",
+        "kind": "solid",
+        "bg": "#FDF0EC",
+        "on_bg": "#C0392B",
+        "on_bg_muted": "#E4572E"
+      }
+    ],
+    "accent": "#E4572E",
+    "on_accent": "#FFFFFF",
+    "primary_teal": "#0F5C63",
+    "secondary_teal": "#14808A",
+    "soft_teal": "#D6EEEF",
+    "status_colors": {
+      "success": "#3E9B6B",
+      "warning": "#E9B44C",
+      "danger": "#C0392B",
+      "info": "#14808A",
+      "rose_accent": "#F6C9C0"
+    },
+    "risk_matrix_5x5": {
+      "level_1_rendah": "#3E9B6B",
+      "level_2_sedang": "#82B74B",
+      "level_3_tinggi": "#E9B44C",
+      "level_4_ekstrem": "#E4572E",
+      "level_5_kritis": "#C0392B"
+    }
+  },
+  "typography": {
+    "font_family_heading": "Fraunces, 'Fraunces Variable', Lora, serif",
+    "font_family_sans": "'Instrument Sans', 'Instrument Sans Variable', Figtree, sans-serif",
+    "font_family_mono": "'JetBrains Mono', monospace",
+    "scale_px": {
+      "display": 48,
+      "h1": 36,
+      "h2": 28,
+      "h3": 22,
+      "h4": 18,
+      "body": 16,
+      "caption": 14,
+      "tiny": 12
+    },
+    "rules": {
+      "headings": "font-serif tracking-tight font-bold text-[#0F5C63] dark:text-[#D6EEEF]",
+      "numbers": "tabular-nums tracking-tight font-medium",
+      "labels": "uppercase text-xs tracking-wider font-semibold text-[#526268] dark:text-[#A2BEC2]",
+      "table_cells": "text-sm text-[#1F2A2E] dark:text-[#F5EFE6] leading-tight"
+    }
+  },
+  "entry_surfaces": {
+    "/": "Clinical command portal hero with RS monogram SP badge, KPI ribbon bar, interactive input-process-output pipeline stepper, and 7 folder-card navigation modules."
+  },
+  "visual_enhancers": {
+    "texture": "Subtle SVG dot-matrix or 16px geometric grid pattern in page headers (opacity 0.05 light / 0.1 dark). No gradient overload.",
+    "kpi_ribbons": "Solid 4px left-border ribbon on cards (Teal, Coral, Mustard, Green, Brick Red) to identify clinical dimension at a glance.",
+    "borders": "1px solid #E6DDD0 (dark: #184246) with 8px radius on cards, 6px on buttons and badges.",
+    "monogram": "Brand identity monogram 'SP' (SIM-PAMA) in bold Fraunces typography encased in a rounded badge with warm teal and coral accent dot.",
+    "pill_badges": "Status badges with a 6px solid colored dot indicator for quick scanning (Lengkap, Tidak Lengkap, Sesuai, Terverifikasi, dsb)."
+  },
+  "layout_and_navigation": {
+    "sidebar": {
+      "collapsible": true,
+      "width_expanded": "w-64",
+      "width_collapsed": "w-18",
+      "sections": [
+        {"key": "beranda", "label": "Beranda", "category": "NAV", "badge": null},
+        {"key": "data-acuan", "label": "Data Acuan", "category": "ACUAN", "badge": "Master"},
+        {"key": "audit-rm", "label": "Audit Berkas RM", "category": "INPUT", "badge": "Audit"},
+        {"key": "kodifikasi", "label": "Kodifikasi ICD-10", "category": "INPUT", "badge": "Koding"},
+        {"key": "rekap-statistik", "label": "Rekap & Statistik", "category": "PROSES", "badge": "Analitik"},
+        {"key": "risiko-akreditasi", "label": "Risiko & Akreditasi", "category": "PROSES", "badge": "5x5"},
+        {"key": "peta-zonasi", "label": "Peta Zonasi Rujukan", "category": "OUTPUT", "badge": "8 Kec"},
+        {"key": "dashboard", "label": "Dashboard Mutu", "category": "OUTPUT", "badge": "PDCA"}
+      ]
+    },
+    "header": {
+      "elements": [
+        "Monogram SP + RS Unit Selector (RSIA Bunda Sejahtera / RSUD Madani - PONEK Maternal-Neonatal)",
+        "Period Filter (e.g. TW-1 2026, Bulanan)",
+        "Ctrl+K Command Palette trigger",
+        "Quick Action (+ Audit Baru, Ekspor Laporan)",
+        "Theme Toggle (Light/Dark)",
+        "Onboarding Guide Trigger (? Tour)"
+      ]
+    }
+  },
+  "modules_and_components": {
+    "beranda": {
+      "hero": "Hero welcoming clinical auditors & komite mutu with status ring (Kelengkapan RM & Skor Akreditasi PONEK).",
+      "flow_pipeline": "Numbered horizontal stepper (Input: RM & Koding -> Proses: Rekap & Risk Matrix -> Output: Zonasi & Dashboard PDCA).",
+      "folder_cards": "7 interactive folder-style navigation cards with module badge, record count, and direct link."
+    },
+    "audit_rm": {
+      "features": [
+        "Dense data table with sticky header, thin zebra rows, and right-aligned clinical numbers.",
+        "Inline 1/0 toggle button cells for 10 Kelengkapan Item (Informed Consent, Partograf, Assesmen Awal, dll).",
+        "Live score calculator (Skor Kelengkapan % and Auto-badge: Lengkap >=85%, Kurang <85%).",
+        "Drawer / Sheet form for detail audit RM + Catatan Temuan + PIC.",
+        "Bulk action bar (Verifikasi Terpilih, Ekspor CSV, Hapus Masal)."
+      ]
+    },
+    "kodifikasi_icd10": {
+      "features": [
+        "Tabel audit koding diagnosa & tindakan Maternal-Neonatal (O00-O99, P00-P96).",
+        "Matching gauge visualizer for Kesesuaian Koding Dokter vs Koder Rekam Medis.",
+        "Quick search filter by ICD-10 Code / Nama Diagnosa."
+      ]
+    },
+    "rekap_statistik": {
+      "features": [
+        "Tabel rekapitulasi bulanan persalinan, seksio sesarea, rujukan, komplikasi (Preeklampsia, HPP, Asfiksia).",
+        "Recharts bar chart & line chart for trend bulanan.",
+        "Indikator Mutu Nasional (INM) & Sasaran Keselamatan Pasien (SKP) summary."
+      ]
+    },
+    "risiko_akreditasi": {
+      "features": [
+        "Register Risiko Klinis Maternal-Neonatal with inline edit (Dampak 1-5 x Probabilitas 1-5 = Skor Risiko).",
+        "Interactive 5x5 Matrix Grid with cell click filter to show matching risk items.",
+        "Target mitigasi & status tindak lanjut (Selesai, Dalam Proses, Belum Mulai)."
+      ]
+    },
+    "peta_zonasi": {
+      "features": [
+        "Schematic SVG tile map of 8 Kecamatan rujukan (e.g. Kec. Sukajadi, Kec. Cibeunying, Kec. Buahbatu, etc.).",
+        "Color-coded tiles based on volume rujukan & response time triage maternal.",
+        "Hover tooltip with stats and click-to-filter drilldown list of faskes pengirim."
+      ]
+    },
+    "dashboard_pdca": {
+      "features": [
+        "Hero KPI Card with prominent left ribbon and sparkline trend.",
+        "4-step interactive PDCA (Plan, Do, Check, Action) improvement cycle tracker.",
+        "Target Capaian Akreditasi KARS / LAM-KPRS readiness gauge."
+      ]
+    }
+  },
+  "motion": {
+    "durations": {
+      "micro": "150ms ease-out",
+      "standard": "200ms ease-out",
+      "drawer": "250ms cubic-bezier(0.16, 1, 0.3, 1)"
+    },
+    "prefers_reduced_motion": "Wrap non-essential motion in prefers-reduced-motion checks or fallback to instant opacity transitions."
+  },
+  "accessibility": {
+    "contrast": "All text tokens meet minimum 4.5:1 APCA/WCAG AA against respective surfaces.",
+    "data_testids": "All buttons, tabs, table cells, modal triggers, search inputs, and status badges must include role-based data-testid (e.g. data-testid='audit-table-row-1', data-testid='btn-tambah-audit', data-testid='risk-cell-5-5').",
+    "keyboard_nav": "Full keyboard navigation support for Ctrl+K command palette, tabs, and drawer dialogs."
+  },
+  "instructions_to_main_agent": [
+    "Build strictly as a frontend-only React 19 + TypeScript + Vite + Tailwind CSS app inside /app/frontend.",
+    "Persist all state (Audits, Kodifikasi, Risiko, Rekap, Zonasi, Settings) in localStorage with realistic initial Indonesian maternal-neonatal seed datasets.",
+    "Use Lucide icons exclusively for clinical and navigational symbols. Do not use AI emojis.",
+    "Maintain the warm clinic palette tokens strictly: Teal #0F5C63 / #14808A, Soft Teal #D6EEEF, Coral #E4572E, Cream #FBF6EE, Warm border #E6DDD0.",
+    "Ensure all copy and clinical terms are in standard professional Indonesian (e.g. 'Kelengkapan Rekam Medis', 'Kematian Ibu & Bayi', 'Triage Maternal PONEK', 'Standar Akreditasi').",
+    "Include responsive layout with collapsible sidebar, active route indicators, quick export options, and interactive filter drawers."
+  ]
+}
