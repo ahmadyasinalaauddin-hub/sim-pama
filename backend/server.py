@@ -13,6 +13,11 @@ ROOT_DIR = Path(__file__).resolve().parent
 load_dotenv(ROOT_DIR / ".env")
 
 from lib.db import client, db, ensure_indexes  # noqa: E402
+from routers.dashboard import router as dashboard_router  # noqa: E402
+from routers.geo import router as geo_router  # noqa: E402
+from routers.risk import router as risk_router  # noqa: E402
+from routers.system import router as system_router  # noqa: E402
+from seed import reset_to_seed  # noqa: E402
 
 
 class StatusCheckCreate(BaseModel):
@@ -33,13 +38,15 @@ def _normalize_dt(dt: datetime) -> datetime:
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     await ensure_indexes()
+    if await db.params.count_documents({}) == 0 and await db.audit_items.count_documents({}) == 0:
+        await reset_to_seed()
     try:
         yield
     finally:
         client.close()
 
 
-app = FastAPI(title="farm-ts API", lifespan=lifespan)
+app = FastAPI(title="SIM-PAMA RS API", lifespan=lifespan)
 
 api_router = APIRouter(prefix="/api")
 
@@ -77,5 +84,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+api_router.include_router(system_router)
+api_router.include_router(risk_router)
+api_router.include_router(geo_router)
+api_router.include_router(dashboard_router)
 
 app.include_router(api_router)

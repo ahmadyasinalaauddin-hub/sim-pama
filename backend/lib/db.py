@@ -4,7 +4,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from motor.motor_asyncio import AsyncIOMotorClient
-from pymongo import ASCENDING, IndexModel
+from pymongo import ASCENDING, DESCENDING, IndexModel
 from pymongo.errors import OperationFailure
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -22,6 +22,39 @@ db = client[DB_NAME]
 INDEXES: dict[str, list[IndexModel]] = {
     "status_checks": [
         IndexModel([("id", ASCENDING)], name="id", unique=True),
+    ],
+    "params": [
+        IndexModel([("id", ASCENDING)], name="id", unique=True),
+    ],
+    "audit_items": [
+        IndexModel([("id", ASCENDING)], name="id", unique=True),
+        IndexModel([("kode", ASCENDING)], name="kode", unique=True),
+    ],
+    "diagnoses": [
+        IndexModel([("id", ASCENDING)], name="id", unique=True),
+        IndexModel([("nama", ASCENDING)], name="nama", unique=True),
+    ],
+    "districts": [
+        IndexModel([("id", ASCENDING)], name="id", unique=True),
+        IndexModel([("kode_wilayah", ASCENDING)], name="kode_wilayah", unique=True),
+        IndexModel([("nama", ASCENDING)], name="nama", unique=True),
+    ],
+    "risk_scale": [
+        IndexModel([("id", ASCENDING)], name="id", unique=True),
+    ],
+    "audits": [
+        IndexModel([("id", ASCENDING)], name="id", unique=True),
+        IndexModel([("kode_rm", ASCENDING)], name="kode_rm", unique=True),
+        IndexModel([("kasus", ASCENDING), ("tgl_pulang", DESCENDING)], name="kasus_tgl"),
+        IndexModel([("kecamatan", ASCENDING), ("status", ASCENDING)], name="kecamatan_status"),
+    ],
+    "codings": [
+        IndexModel([("id", ASCENDING)], name="id", unique=True),
+        IndexModel([("kode_rm", ASCENDING)], name="kode_rm", unique=True),
+    ],
+    "risks": [
+        IndexModel([("id", ASCENDING)], name="id", unique=True),
+        IndexModel([("kode", ASCENDING)], name="kode", unique=True),
     ],
 }
 
