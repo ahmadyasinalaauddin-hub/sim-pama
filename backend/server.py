@@ -13,10 +13,15 @@ ROOT_DIR = Path(__file__).resolve().parent
 load_dotenv(ROOT_DIR / ".env")
 
 from lib.db import client, db, ensure_indexes  # noqa: E402
+from routers.audit import router as audit_router  # noqa: E402
+from routers.coding import router as coding_router  # noqa: E402
 from routers.dashboard import router as dashboard_router  # noqa: E402
 from routers.geo import router as geo_router  # noqa: E402
+from routers.reference import router as reference_router  # noqa: E402
 from routers.risk import router as risk_router  # noqa: E402
+from routers.stats import router as stats_router  # noqa: E402
 from routers.system import router as system_router  # noqa: E402
+from routers.workbook import router as workbook_router  # noqa: E402
 from seed import reset_to_seed  # noqa: E402
 
 
@@ -86,6 +91,11 @@ app.add_middleware(
 )
 
 api_router.include_router(system_router)
+api_router.include_router(reference_router)
+api_router.include_router(workbook_router)
+api_router.include_router(audit_router)
+api_router.include_router(coding_router)
+api_router.include_router(stats_router)
 api_router.include_router(risk_router)
 api_router.include_router(geo_router)
 api_router.include_router(dashboard_router)
