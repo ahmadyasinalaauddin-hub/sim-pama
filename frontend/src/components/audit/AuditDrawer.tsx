@@ -315,8 +315,8 @@ export default function AuditDrawer({
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1">
                 <Label>Kasus *</Label>
-                <div className="grid grid-cols-3 gap-1.5 rounded-md border border-border bg-muted/30 p-1">
-                  {(["SC", "Ikterus", "Asfiksia"] as KasusType[]).map((k) => (
+                <div className="grid grid-cols-2 gap-1.5 rounded-md border border-border bg-muted/30 p-1">
+                  {(["SC", "Ikterus"] as KasusType[]).map((k) => (
                     <Button
                       key={k}
                       type="button"

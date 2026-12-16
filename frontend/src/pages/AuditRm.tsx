@@ -214,7 +214,7 @@ export default function AuditRm() {
             Audit & Pendataan Berkas Kamar Bersalin (VK)
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Pendataan berkas persalinan VK (SC, Ikterus Neonatorum, Asfiksia).
+            Pendataan berkas persalinan VK (SC & Ikterus Neonatorum).
             Klik sel 1/0 untuk ubah cepat inline atau buka drawer input lengkap.
           </p>
         </div>
@@ -297,7 +297,6 @@ export default function AuditRm() {
               <SelectItem value="ALL">Semua Kasus</SelectItem>
               <SelectItem value="SC">SC</SelectItem>
               <SelectItem value="Ikterus">Ikterus</SelectItem>
-              <SelectItem value="Asfiksia">Asfiksia</SelectItem>
             </SelectContent>
           </Select>
 

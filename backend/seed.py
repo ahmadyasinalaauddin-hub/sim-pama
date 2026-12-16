@@ -168,17 +168,25 @@ DEFAULT_DIAGNOSES = [
     {"id": "diag-8", "nama": "Asfiksia lahir ringan/sedang", "kode_icd10": "P21.1"},
     {"id": "diag-9", "nama": "BBLR (1000–2499 g)", "kode_icd10": "P07.1"},
     {"id": "diag-10", "nama": "Prematur (lainnya)", "kode_icd10": "P07.3"},
+    {"id": "diag-11", "nama": "Ikterus neonatorum pada bayi prematur", "kode_icd10": "P59.0"},
+    {"id": "diag-12", "nama": "Ikterus neonatorum (tidak spesifik)", "kode_icd10": "P59.9"},
 ]
 
 DEFAULT_DISTRICTS = [
-    {"id": "kec-01", "kode_wilayah": "KEC01", "nama": "Depok"},
-    {"id": "kec-02", "kode_wilayah": "KEC02", "nama": "Mlati"},
-    {"id": "kec-03", "kode_wilayah": "KEC03", "nama": "Ngaglik"},
-    {"id": "kec-04", "kode_wilayah": "KEC04", "nama": "Gamping"},
-    {"id": "kec-05", "kode_wilayah": "KEC05", "nama": "Godean"},
-    {"id": "kec-06", "kode_wilayah": "KEC06", "nama": "Kalasan"},
-    {"id": "kec-07", "kode_wilayah": "KEC07", "nama": "Berbah"},
-    {"id": "kec-08", "kode_wilayah": "KEC08", "nama": "Sleman"},
+    {"id": "kec-01", "kode_wilayah": "KEC01", "nama": "Danurejan"},
+    {"id": "kec-02", "kode_wilayah": "KEC02", "nama": "Gedongtengen"},
+    {"id": "kec-03", "kode_wilayah": "KEC03", "nama": "Gondokusuman"},
+    {"id": "kec-04", "kode_wilayah": "KEC04", "nama": "Gondomanan"},
+    {"id": "kec-05", "kode_wilayah": "KEC05", "nama": "Jetis"},
+    {"id": "kec-06", "kode_wilayah": "KEC06", "nama": "Kotagede"},
+    {"id": "kec-07", "kode_wilayah": "KEC07", "nama": "Kraton"},
+    {"id": "kec-08", "kode_wilayah": "KEC08", "nama": "Mantrijeron"},
+    {"id": "kec-09", "kode_wilayah": "KEC09", "nama": "Mergangsan"},
+    {"id": "kec-10", "kode_wilayah": "KEC10", "nama": "Ngampilan"},
+    {"id": "kec-11", "kode_wilayah": "KEC11", "nama": "Pakualaman"},
+    {"id": "kec-12", "kode_wilayah": "KEC12", "nama": "Tegalrejo"},
+    {"id": "kec-13", "kode_wilayah": "KEC13", "nama": "Umbulharjo"},
+    {"id": "kec-14", "kode_wilayah": "KEC14", "nama": "Wirobrajan"},
 ]
 
 DEFAULT_RISK_SCALE = {
