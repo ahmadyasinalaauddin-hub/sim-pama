@@ -63,7 +63,28 @@ async def build_geo_summary() -> GeoDistrictsResponse:
     by_kec: dict[str, list[dict]] = {}
     for a in audits:
         kec = str(a.get("kecamatan", "")).strip()
-        by_kec.setdefault(kec, []).append(a)
+        if kec:
+            by_kec.setdefault(kec, []).append(a)
+
+    # If none of the configured districts match the audits (e.g. user imported
+    # data from another city like Kota Yogyakarta), dynamically use the
+    # districts present in audits; otherwise include any extra audit districts too.
+    configured_names = {str(d["nama"]) for d in districts}
+    matched_any = any(name in by_kec for name in configured_names)
+
+    effective_districts: list[dict] = []
+    if audits and not matched_any:
+        for idx, kec_name in enumerate(sorted(by_kec.keys()), start=1):
+            effective_districts.append(
+                {"kode_wilayah": f"KEC{idx:02d}", "nama": kec_name}
+            )
+    else:
+        effective_districts = list(districts)
+        extra_names = sorted(k for k in by_kec.keys() if k not in configured_names)
+        for idx, kec_name in enumerate(extra_names, start=len(effective_districts) + 1):
+            effective_districts.append(
+                {"kode_wilayah": f"KEC{idx:02d}", "nama": kec_name}
+            )
 
     rows: list[GeoRowOut] = []
     total_kasus = 0
@@ -71,7 +92,7 @@ async def build_geo_summary() -> GeoDistrictsResponse:
     total_tidak_lengkap = 0
     total_risiko_tinggi = 0
 
-    for d in districts:
+    for d in effective_districts:
         nama = str(d["nama"])
         kode_wilayah = str(d["kode_wilayah"])
         items = by_kec.get(nama, [])

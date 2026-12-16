@@ -97,92 +97,173 @@ export default function SlemanSchematicMap({
   compact = false,
 }: SlemanSchematicMapProps) {
   const rowMap = new Map(rows.map((r) => [r.kecamatan, r]));
+  const slemanNames = new Set(DISTRICT_POLYGONS.map((p) => p.kecamatan));
+  const isSleman =
+    rows.length === 0 || rows.some((r) => slemanNames.has(r.kecamatan));
+
+  // Dynamic tile grid for non-Sleman datasets (e.g. Kota Yogyakarta)
+  const dynamicCols = Math.min(4, Math.max(2, Math.ceil(Math.sqrt(rows.length))));
+  const tileW = 118;
+  const tileH = 74;
+  const gap = 10;
+  const dynRows = Math.max(1, Math.ceil(rows.length / dynamicCols));
+  const dynSvgW = dynamicCols * tileW + (dynamicCols - 1) * gap + 24;
+  const dynSvgH = dynRows * tileH + (dynRows - 1) * gap + 24;
 
   return (
     <div className="space-y-3">
       <div className="relative overflow-hidden rounded-lg border border-border bg-[#F5EFE6]/60 p-3 dark:bg-[#0D2C30]/60">
-        <svg
-          viewBox="0 0 530 305"
-          className={cn("h-auto w-full select-none", compact && "max-h-[220px]")}
-          role="img"
-          aria-label="Peta skematik 8 kecamatan rujukan Kabupaten Sleman"
-        >
-          {/* Subtle coordinate grid */}
-          <defs>
-            <pattern
-              id="geo-grid"
-              width="24"
-              height="24"
-              patternUnits="userSpaceOnUse"
-            >
-              <path
-                d="M 24 0 L 0 0 0 24"
-                fill="none"
-                stroke="currentColor"
-                strokeOpacity="0.06"
-                strokeWidth="1"
-              />
-            </pattern>
-          </defs>
-          <rect width="530" height="305" fill="url(#geo-grid)" />
-
-          {DISTRICT_POLYGONS.map((poly) => {
-            const row = rowMap.get(poly.kecamatan);
-            const { fill, text } = getFillColor(row, colorMode);
-            const isSelected = selectedKecamatan === poly.kecamatan;
-
-            return (
-              <g
-                key={poly.kecamatan}
-                data-testid={`geo-poly-${poly.kecamatan}`}
-                onClick={() =>
-                  onSelectKecamatan(isSelected ? null : poly.kecamatan)
-                }
-                className="cursor-pointer transition-opacity hover:opacity-90"
+        {isSleman ? (
+          <svg
+            viewBox="0 0 530 305"
+            className={cn("h-auto w-full select-none", compact && "max-h-[220px]")}
+            role="img"
+            aria-label="Peta skematik 8 kecamatan rujukan Kabupaten Sleman"
+          >
+            <defs>
+              <pattern
+                id="geo-grid"
+                width="24"
+                height="24"
+                patternUnits="userSpaceOnUse"
               >
-                <polygon
-                  points={poly.points}
-                  fill={fill}
-                  stroke={isSelected ? "#0F5C63" : "#FFFFFF"}
-                  strokeWidth={isSelected ? 4 : 2}
-                  strokeLinejoin="round"
+                <path
+                  d="M 24 0 L 0 0 0 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeOpacity="0.06"
+                  strokeWidth="1"
                 />
-                <title>
-                  {row
-                    ? `${row.kecamatan} (${row.kode_wilayah}): ${row.jml_kasus} kasus · Rata skor ${formatDecimal(row.rata_skor)}% · Risiko tinggi ${row.jml_risiko_tinggi} · Kategori ${row.kategori}`
-                    : poly.kecamatan}
-                </title>
-                <text
-                  x={poly.labelX}
-                  y={poly.labelY - 4}
-                  textAnchor="middle"
-                  fill={text}
-                  fontSize="12"
-                  fontWeight="700"
-                  className="pointer-events-none"
+              </pattern>
+            </defs>
+            <rect width="530" height="305" fill="url(#geo-grid)" />
+
+            {DISTRICT_POLYGONS.map((poly) => {
+              const row = rowMap.get(poly.kecamatan);
+              const { fill, text } = getFillColor(row, colorMode);
+              const isSelected = selectedKecamatan === poly.kecamatan;
+
+              return (
+                <g
+                  key={poly.kecamatan}
+                  data-testid={`geo-poly-${poly.kecamatan}`}
+                  onClick={() =>
+                    onSelectKecamatan(isSelected ? null : poly.kecamatan)
+                  }
+                  className="cursor-pointer transition-opacity hover:opacity-90"
                 >
-                  {poly.kecamatan}
-                </text>
-                <text
-                  x={poly.labelX}
-                  y={poly.labelY + 13}
-                  textAnchor="middle"
-                  fill={text}
-                  fontSize="11"
-                  fontFamily="JetBrains Mono, monospace"
-                  fontWeight="600"
-                  className="pointer-events-none"
+                  <polygon
+                    points={poly.points}
+                    fill={fill}
+                    stroke={isSelected ? "#0F5C63" : "#FFFFFF"}
+                    strokeWidth={isSelected ? 4 : 2}
+                    strokeLinejoin="round"
+                  />
+                  <title>
+                    {row
+                      ? `${row.kecamatan} (${row.kode_wilayah}): ${row.jml_kasus} kasus · Rata skor ${formatDecimal(row.rata_skor)}% · Risiko tinggi ${row.jml_risiko_tinggi} · Kategori ${row.kategori}`
+                      : poly.kecamatan}
+                  </title>
+                  <text
+                    x={poly.labelX}
+                    y={poly.labelY - 4}
+                    textAnchor="middle"
+                    fill={text}
+                    fontSize="12"
+                    fontWeight="700"
+                    className="pointer-events-none"
+                  >
+                    {poly.kecamatan}
+                  </text>
+                  <text
+                    x={poly.labelX}
+                    y={poly.labelY + 13}
+                    textAnchor="middle"
+                    fill={text}
+                    fontSize="11"
+                    fontFamily="JetBrains Mono, monospace"
+                    fontWeight="600"
+                    className="pointer-events-none"
+                  >
+                    {row && row.jml_kasus > 0
+                      ? colorMode === "JML_RISIKO_TINGGI"
+                        ? `${row.jml_risiko_tinggi} RT`
+                        : `${formatDecimal(row.rata_skor)}%`
+                      : "Kosong"}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        ) : (
+          <svg
+            viewBox={`0 0 ${dynSvgW} ${dynSvgH}`}
+            className={cn("h-auto w-full select-none", compact && "max-h-[220px]")}
+            role="img"
+            aria-label="Peta skematik zonasi kecamatan rujukan"
+          >
+            {rows.map((row, idx) => {
+              const col = idx % dynamicCols;
+              const r = Math.floor(idx / dynamicCols);
+              const x = 12 + col * (tileW + gap);
+              const y = 12 + r * (tileH + gap);
+              const { fill, text } = getFillColor(row, colorMode);
+              const isSelected = selectedKecamatan === row.kecamatan;
+
+              return (
+                <g
+                  key={row.kecamatan}
+                  data-testid={`geo-poly-${row.kecamatan}`}
+                  onClick={() =>
+                    onSelectKecamatan(isSelected ? null : row.kecamatan)
+                  }
+                  className="cursor-pointer transition-opacity hover:opacity-90"
                 >
-                  {row && row.jml_kasus > 0
-                    ? colorMode === "JML_RISIKO_TINGGI"
-                      ? `${row.jml_risiko_tinggi} RT`
-                      : `${formatDecimal(row.rata_skor)}%`
-                    : "Kosong"}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
+                  <rect
+                    x={x}
+                    y={y}
+                    width={tileW}
+                    height={tileH}
+                    rx={10}
+                    fill={fill}
+                    stroke={isSelected ? "#0F5C63" : "#FFFFFF"}
+                    strokeWidth={isSelected ? 3.5 : 2}
+                  />
+                  <title>
+                    {`${row.kecamatan} (${row.kode_wilayah}): ${row.jml_kasus} kasus · Rata skor ${formatDecimal(row.rata_skor)}% · Risiko tinggi ${row.jml_risiko_tinggi} · Kategori ${row.kategori}`}
+                  </title>
+                  <text
+                    x={x + tileW / 2}
+                    y={y + 30}
+                    textAnchor="middle"
+                    fill={text}
+                    fontSize="12"
+                    fontWeight="700"
+                    className="pointer-events-none"
+                  >
+                    {row.kecamatan}
+                  </text>
+                  <text
+                    x={x + tileW / 2}
+                    y={y + 50}
+                    textAnchor="middle"
+                    fill={text}
+                    fontSize="11"
+                    fontFamily="JetBrains Mono, monospace"
+                    fontWeight="600"
+                    className="pointer-events-none"
+                  >
+                    {row.jml_kasus > 0
+                      ? colorMode === "JML_RISIKO_TINGGI"
+                        ? `${row.jml_risiko_tinggi} RT`
+                        : `${formatDecimal(row.rata_skor)}%`
+                      : "Kosong"}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        )}
       </div>
 
       {/* Legend */}
