@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 import os
@@ -5,7 +6,7 @@ from pathlib import Path
 import uuid
 
 from dotenv import load_dotenv
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, Request
 from pydantic import BaseModel, Field
 from starlette.middleware.cors import CORSMiddleware
 
@@ -40,11 +41,26 @@ def _normalize_dt(dt: datetime) -> datetime:
     return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt
 
 
+_init_done = False
+_init_lock = asyncio.Lock()
+
+
+async def _ensure_initialized() -> None:
+    global _init_done
+    if _init_done:
+        return
+    async with _init_lock:
+        if _init_done:
+            return
+        await ensure_indexes()
+        if await db.params.count_documents({}) == 0 and await db.audit_items.count_documents({}) == 0:
+            await reset_to_seed()
+        _init_done = True
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    await ensure_indexes()
-    if await db.params.count_documents({}) == 0 and await db.audit_items.count_documents({}) == 0:
-        await reset_to_seed()
+    await _ensure_initialized()
     try:
         yield
     finally:
@@ -52,6 +68,13 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="SIM-PAMA RS API", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def ensure_db_ready(request: Request, call_next):
+    if not _init_done and request.url.path.startswith("/api"):
+        await _ensure_initialized()
+    return await call_next(request)
 
 api_router = APIRouter(prefix="/api")
 
