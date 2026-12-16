@@ -14,7 +14,7 @@ from lib.db import db, ensure_indexes
 DEFAULT_PARAMS = {
     "id": "default-params",
     "nama_rs": "RS [Isi Nama RS]",
-    "unit": "Kamar Bersalin (VK) & Kamar Operasi",
+    "unit": "Kamar Bersalin (VK)",
     "periode": "Triwulan III 2026 (data dummy)",
     "batas_lengkap": 80.0,
     "total_persalinan": 120,

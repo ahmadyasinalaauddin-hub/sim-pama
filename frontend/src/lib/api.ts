@@ -41,6 +41,13 @@ async function request<T>(
   init?: RequestInit,
 ): Promise<T> {
   const headers = new Headers(init?.headers);
+  const token =
+    typeof window !== "undefined"
+      ? window.localStorage.getItem("simpama_auth_token")
+      : null;
+  if (token && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
   const hasBody = body !== undefined;
   if (hasBody && !(body instanceof FormData) && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");

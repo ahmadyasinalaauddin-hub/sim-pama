@@ -15,6 +15,7 @@ load_dotenv(ROOT_DIR / ".env")
 
 from lib.db import client, db, ensure_indexes  # noqa: E402
 from routers.audit import router as audit_router  # noqa: E402
+from routers.auth import ensure_default_users, router as auth_router  # noqa: E402
 from routers.coding import router as coding_router  # noqa: E402
 from routers.dashboard import router as dashboard_router  # noqa: E402
 from routers.geo import router as geo_router  # noqa: E402
@@ -53,6 +54,7 @@ async def _ensure_initialized() -> None:
         if _init_done:
             return
         await ensure_indexes()
+        await ensure_default_users()
         if await db.params.count_documents({}) == 0 and await db.audit_items.count_documents({}) == 0:
             await reset_to_seed()
         _init_done = True
@@ -114,6 +116,7 @@ app.add_middleware(
 )
 
 api_router.include_router(system_router)
+api_router.include_router(auth_router)
 api_router.include_router(reference_router)
 api_router.include_router(workbook_router)
 api_router.include_router(audit_router)

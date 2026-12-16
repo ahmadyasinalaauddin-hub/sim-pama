@@ -211,11 +211,11 @@ export default function AuditRm() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-heading text-2xl font-bold tracking-tight text-primary dark:text-[#D6EEEF] sm:text-3xl">
-            Audit Berkas Rekam Medis
+            Audit & Pendataan Berkas Kamar Bersalin (VK)
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Klik sel 1/0 untuk ubah cepat inline, atau buka formulir drawer
-            untuk input lengkap berbobot.
+            Pendataan berkas persalinan VK (SC, Ikterus Neonatorum, Asfiksia).
+            Klik sel 1/0 untuk ubah cepat inline atau buka drawer input lengkap.
           </p>
         </div>
 
@@ -296,6 +296,7 @@ export default function AuditRm() {
             <SelectContent>
               <SelectItem value="ALL">Semua Kasus</SelectItem>
               <SelectItem value="SC">SC</SelectItem>
+              <SelectItem value="Ikterus">Ikterus</SelectItem>
               <SelectItem value="Asfiksia">Asfiksia</SelectItem>
             </SelectContent>
           </Select>

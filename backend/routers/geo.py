@@ -2,10 +2,15 @@
 
 import csv
 import io
+import json
+import re
+import zipfile
 
-from fastapi import APIRouter
+from fastapi import APIRouter, File, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
+import openpyxl
 from pydantic import BaseModel
+import shapefile
 
 from lib.db import db
 from seed import DEFAULT_DISTRICTS, DEFAULT_PARAMS
@@ -200,3 +205,207 @@ async def export_geo_csv():
             "Content-Disposition": 'attachment; filename="zonasi-sleman-qgis.csv"'
         },
     )
+
+
+def _norm_col(name: object) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", str(name or "").strip().lower()).strip("_")
+
+
+def _extract_district_name(props: dict) -> str:
+    preferred = (
+        "KECAMATAN",
+        "WADMKC",
+        "NAMOBJ",
+        "NAME_3",
+        "NAME",
+        "NAMA",
+        "KEC",
+        "DISTRICT",
+    )
+    upper_map = {str(k).upper(): v for k, v in props.items()}
+    for key in preferred:
+        if key in upper_map and str(upper_map[key] or "").strip():
+            return str(upper_map[key]).strip()
+    for val in props.values():
+        if isinstance(val, str) and val.strip():
+            return val.strip()
+    return "Wilayah"
+
+
+@router.post("/upload-map")
+async def upload_qgis_map(file: UploadFile = File(...)):
+    """Upload QGIS Shapefile (.zip containing .shp+.dbf, standalone .shp, or .geojson)."""
+    raw = await file.read()
+    filename = (file.filename or "").lower()
+    features: list[dict] = []
+
+    if filename.endswith((".geojson", ".json")):
+        try:
+            gj = json.loads(raw.decode("utf-8-sig"))
+            raw_features = gj.get("features", []) if isinstance(gj, dict) else []
+            for idx, feat in enumerate(raw_features):
+                props = dict(feat.get("properties") or {})
+                props["_kecamatan"] = _extract_district_name(props) or f"Wilayah {idx + 1}"
+                features.append(
+                    {
+                        "type": "Feature",
+                        "properties": props,
+                        "geometry": feat.get("geometry"),
+                    }
+                )
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"File GeoJSON tidak valid: {exc}") from exc
+    elif filename.endswith(".zip"):
+        try:
+            zf = zipfile.ZipFile(io.BytesIO(raw))
+            shp_name = next((n for n in zf.namelist() if n.lower().endswith(".shp")), None)
+            dbf_name = next((n for n in zf.namelist() if n.lower().endswith(".dbf")), None)
+            if not shp_name:
+                raise HTTPException(status_code=400, detail="File .zip tidak berisi file .shp.")
+            shp_bytes = io.BytesIO(zf.read(shp_name))
+            dbf_bytes = io.BytesIO(zf.read(dbf_name)) if dbf_name else None
+            reader = shapefile.Reader(shp=shp_bytes, dbf=dbf_bytes)
+            field_names = [f[0] for f in reader.fields[1:]] if reader.fields else []
+            for idx, sr in enumerate(reader.shapeRecords()):
+                props = dict(zip(field_names, sr.record)) if field_names else {}
+                props["_kecamatan"] = _extract_district_name(props) or f"Wilayah {idx + 1}"
+                features.append(
+                    {
+                        "type": "Feature",
+                        "properties": props,
+                        "geometry": sr.shape.__geo_interface__,
+                    }
+                )
+        except HTTPException:
+            raise
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"Gagal membaca Shapefile .zip: {exc}") from exc
+    elif filename.endswith(".shp"):
+        try:
+            reader = shapefile.Reader(shp=io.BytesIO(raw))
+            for idx, shape in enumerate(reader.shapes()):
+                props = {"_kecamatan": f"Wilayah {idx + 1}"}
+                features.append(
+                    {
+                        "type": "Feature",
+                        "properties": props,
+                        "geometry": shape.__geo_interface__,
+                    }
+                )
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"Gagal membaca file .shp: {exc}") from exc
+    else:
+        raise HTTPException(
+            status_code=400,
+            detail="Format peta harus .zip (Shapefile QGIS), .shp, atau .geojson",
+        )
+
+    if not features:
+        raise HTTPException(status_code=400, detail="Tidak ada poligon/fitur ditemukan pada file peta.")
+
+    fc = {"type": "FeatureCollection", "features": features}
+    await db.geo_maps.replace_one(
+        {"id": "active-map"},
+        {"id": "active-map", "filename": file.filename, "geojson": fc},
+        upsert=True,
+    )
+    return {"filename": file.filename, "feature_count": len(features), "geojson": fc}
+
+
+@router.post("/upload-disease")
+async def upload_disease_counts(file: UploadFile = File(...)):
+    """Upload Excel/CSV of SC & Ikterus Neonatorum counts per kecamatan."""
+    raw = await file.read()
+    filename = (file.filename or "").lower()
+    rows: list[list] = []
+
+    if filename.endswith(".csv"):
+        text = raw.decode("utf-8-sig", errors="replace")
+        rows = list(csv.reader(io.StringIO(text)))
+    elif filename.endswith(".xlsx"):
+        try:
+            wb = openpyxl.load_workbook(io.BytesIO(raw), data_only=True)
+            ws = wb.active
+            rows = [list(r) for r in ws.iter_rows(values_only=True)]
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"File .xlsx tidak valid: {exc}") from exc
+    else:
+        raise HTTPException(status_code=400, detail="Format data penyakit harus .xlsx atau .csv")
+
+    if len(rows) < 2:
+        raise HTTPException(status_code=400, detail="File data penyakit kosong.")
+
+    headers = [_norm_col(h) for h in rows[0]]
+    col_idx = {h: idx for idx, h in enumerate(headers) if h}
+
+    def _get_col(row: list, *aliases: str) -> str:
+        for a in aliases:
+            idx = col_idx.get(_norm_col(a))
+            if idx is not None and idx < len(row) and row[idx] is not None:
+                return str(row[idx]).strip()
+        return ""
+
+    # Detect whether this is a summary table (has SC / Ikterus numeric columns)
+    # or a row-level patient table (has Kasus column).
+    has_summary_cols = any(
+        _norm_col(a) in col_idx
+        for a in ("sc", "jumlah_sc", "jml_sc", "ikterus", "ikterus_neonatorum", "jumlah_ikterus", "bayi_kuning")
+    )
+
+    agg: dict[str, dict[str, int]] = {}
+    for row in rows[1:]:
+        if not any(c is not None and str(c).strip() != "" for c in row):
+            continue
+        kec = _get_col(row, "kecamatan", "kecamatan_asal", "wadmkc", "namobj", "wilayah")
+        if not kec:
+            continue
+        entry = agg.setdefault(kec, {"sc_count": 0, "ikterus_count": 0, "other_count": 0})
+        if has_summary_cols:
+            sc_raw = _get_col(row, "sc", "jumlah_sc", "jml_sc")
+            ik_raw = _get_col(row, "ikterus", "ikterus_neonatorum", "jumlah_ikterus", "jml_ikterus", "bayi_kuning")
+            try:
+                entry["sc_count"] += int(float(sc_raw)) if sc_raw else 0
+            except ValueError:
+                pass
+            try:
+                entry["ikterus_count"] += int(float(ik_raw)) if ik_raw else 0
+            except ValueError:
+                pass
+        else:
+            kasus = _get_col(row, "kasus", "diagnosis", "penyakit").lower()
+            if "sc" in kasus or "seksio" in kasus or "caesar" in kasus:
+                entry["sc_count"] += 1
+            elif "ikterus" in kasus or "kuning" in kasus:
+                entry["ikterus_count"] += 1
+            else:
+                entry["other_count"] += 1
+
+    result_rows = [
+        {
+            "kecamatan": kec,
+            "sc_count": vals["sc_count"],
+            "ikterus_count": vals["ikterus_count"],
+            "total_kasus": vals["sc_count"] + vals["ikterus_count"] + vals["other_count"],
+        }
+        for kec, vals in sorted(agg.items())
+    ]
+
+    await db.geo_diseases.replace_one(
+        {"id": "active-disease"},
+        {"id": "active-disease", "filename": file.filename, "rows": result_rows},
+        upsert=True,
+    )
+    return {"filename": file.filename, "rows": result_rows}
+
+
+@router.get("/custom-layer")
+async def get_custom_geo_layer():
+    """Return uploaded QGIS map GeoJSON and SC/Ikterus disease counts."""
+    map_doc = await db.geo_maps.find_one({"id": "active-map"}, {"_id": 0})
+    dis_doc = await db.geo_diseases.find_one({"id": "active-disease"}, {"_id": 0})
+    return {
+        "map_filename": map_doc.get("filename") if map_doc else None,
+        "geojson": map_doc.get("geojson") if map_doc else None,
+        "disease_filename": dis_doc.get("filename") if dis_doc else None,
+        "diseases": dis_doc.get("rows", []) if dis_doc else [],
+    }

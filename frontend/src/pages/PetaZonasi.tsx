@@ -1,12 +1,20 @@
-import { useQuery } from "@tanstack/react-query";
-import { Download, Layers, MapPin } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Download, FileSpreadsheet, Layers, MapPin, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
+import { toast } from "sonner";
+import ShpChoroplethMap, {
+  type DiseaseCountRow,
+  type DiseaseMetric,
+  type GeoJsonCollection,
+} from "@/components/geo/ShpChoroplethMap";
 import SlemanSchematicMap, {
   type GeoColorMode,
 } from "@/components/geo/SlemanSchematicMap";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Table,
   TableBody,
@@ -27,6 +35,13 @@ interface GeoDistrictsResponse {
   batas_kuning: number;
 }
 
+interface CustomLayerResponse {
+  map_filename: string | null;
+  geojson: GeoJsonCollection | null;
+  disease_filename: string | null;
+  diseases: DiseaseCountRow[];
+}
+
 function kategoriBadgeClass(kategori: KategoriZonasi): string {
   if (kategori === "Hijau") {
     return "bg-[#3E9B6B]/15 text-[#1E6B43] border-[#3E9B6B]/30 dark:text-[#86EFAC]";
@@ -41,14 +56,27 @@ function kategoriBadgeClass(kategori: KategoriZonasi): string {
 }
 
 export default function PetaZonasi() {
+  const queryClient = useQueryClient();
   const [colorMode, setColorMode] = useState<GeoColorMode>("RATA_SKOR");
   const [selectedKecamatan, setSelectedKecamatan] = useState<string | null>(
     null,
   );
+  const [diseaseMetric, setDiseaseMetric] =
+    useState<DiseaseMetric>("total_kasus");
+  const [selectedShpDistrict, setSelectedShpDistrict] = useState<string | null>(
+    null,
+  );
+  const [uploadingMap, setUploadingMap] = useState(false);
+  const [uploadingDisease, setUploadingDisease] = useState(false);
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ["geo-districts"],
     queryFn: () => apiGet<GeoDistrictsResponse>("/geo/districts"),
+  });
+
+  const { data: customLayer } = useQuery({
+    queryKey: ["geo-custom-layer"],
+    queryFn: () => apiGet<CustomLayerResponse>("/geo/custom-layer"),
   });
 
   const rows = data?.rows ?? [];
@@ -59,6 +87,41 @@ export default function PetaZonasi() {
     [rows, selectedKecamatan],
   );
 
+  const selectedDiseaseRow = useMemo(() => {
+    if (!selectedShpDistrict || !customLayer?.diseases) return null;
+    return (
+      customLayer.diseases.find(
+        (d) =>
+          d.kecamatan.trim().toLowerCase() ===
+          selectedShpDistrict.trim().toLowerCase(),
+      ) ?? null
+    );
+  }, [selectedShpDistrict, customLayer]);
+
+  const handleUploadFile = async (
+    endpoint: "/api/geo/upload-map" | "/api/geo/upload-disease",
+    file: File,
+    setBusy: (v: boolean) => void,
+    successLabel: string,
+  ) => {
+    setBusy(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch(endpoint, { method: "POST", body: fd });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: "Gagal unggah." }));
+        throw new Error(err.detail || "Gagal mengunggah file.");
+      }
+      await queryClient.invalidateQueries({ queryKey: ["geo-custom-layer"] });
+      toast.success(successLabel);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Gagal mengunggah file.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleExportCsv = () => {
     window.open("/api/geo/export-csv", "_blank", "noopener,noreferrer");
   };
@@ -68,11 +131,11 @@ export default function PetaZonasi() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-heading text-2xl font-bold tracking-tight text-primary dark:text-[#D6EEEF] sm:text-3xl">
-            Peta Zonasi Rujukan (Geo)
+            Peta Zonasi & Sebaran Kasus VK (Geo)
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Agregasi mutu kelengkapan RM dan kasus risiko tinggi per kecamatan
-            rujukan di Kabupaten Sleman, siap ekspor ke QGIS.
+            Unggah peta SHP QGIS dan data jumlah kasus SC & Ikterus Neonatorum
+            (bayi kuning) untuk langsung menampilkan peta sebaran.
           </p>
         </div>
 
@@ -86,13 +149,132 @@ export default function PetaZonasi() {
         </Button>
       </div>
 
-      {/* Map + District Detail */}
+      {/* Upload 2 Files: SHP Map + SC & Ikterus Disease Counts */}
+      <Card className="border-t-4 border-t-primary">
+        <CardHeader className="pb-3">
+          <CardTitle className="font-heading flex items-center gap-2 text-lg text-primary dark:text-[#D6EEEF]">
+            <Upload className="h-5 w-5 text-accent" />
+            Impor Peta QGIS (.shp / .zip / .geojson) & Data Kasus SC / Ikterus
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="space-y-1.5 rounded-lg border border-border bg-muted/25 p-3.5">
+              <Label htmlFor="upload-qgis-shp" className="font-semibold">
+                1. File Peta dari QGIS (.zip berisi .shp+.dbf, .shp, atau .geojson)
+              </Label>
+              <Input
+                id="upload-qgis-shp"
+                type="file"
+                accept=".zip,.shp,.geojson,.json"
+                disabled={uploadingMap}
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) {
+                    void handleUploadFile(
+                      "/api/geo/upload-map",
+                      f,
+                      setUploadingMap,
+                      `Peta ${f.name} berhasil dimuat.`,
+                    );
+                  }
+                }}
+              />
+              <p className="text-xs text-muted-foreground">
+                {uploadingMap
+                  ? "Memproses geometri peta..."
+                  : customLayer?.map_filename
+                    ? `Aktif: ${customLayer.map_filename} (${customLayer.geojson?.features.length ?? 0} wilayah)`
+                    : "Tip: Zip file .shp dan .dbf dari QGIS agar nama kecamatan terbaca otomatis."}
+              </p>
+            </div>
+
+            <div className="space-y-1.5 rounded-lg border border-border bg-muted/25 p-3.5">
+              <Label htmlFor="upload-disease-xlsx" className="font-semibold">
+                2. Data Jumlah Penyakit SC & Ikterus Neonatorum (.xlsx / .csv)
+              </Label>
+              <Input
+                id="upload-disease-xlsx"
+                type="file"
+                accept=".xlsx,.csv"
+                disabled={uploadingDisease}
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) {
+                    void handleUploadFile(
+                      "/api/geo/upload-disease",
+                      f,
+                      setUploadingDisease,
+                      `Data penyakit ${f.name} berhasil dimuat.`,
+                    );
+                  }
+                }}
+              />
+              <p className="text-xs text-muted-foreground">
+                {uploadingDisease
+                  ? "Membaca data SC & Ikterus Neonatorum..."
+                  : customLayer?.disease_filename
+                    ? `Aktif: ${customLayer.disease_filename} (${customLayer.diseases.length} kecamatan)`
+                    : "Mendukung tabel rekap (Kecamatan, SC, Ikterus) atau file data audit per pasien."}
+              </p>
+            </div>
+          </div>
+
+          {customLayer?.geojson && (
+            <div className="space-y-3 pt-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-sm font-semibold text-primary dark:text-[#D6EEEF]">
+                  <FileSpreadsheet className="h-4 w-4" />
+                  Peta Sebaran Kasus SHP ({customLayer.map_filename})
+                </div>
+                <div className="flex items-center gap-1 rounded-md border border-border bg-muted/40 p-1">
+                  {(
+                    [
+                      ["total_kasus", "Total Kasus"],
+                      ["sc_count", "Kasus SC"],
+                      ["ikterus_count", "Ikterus Neonatorum"],
+                    ] as Array<[DiseaseMetric, string]>
+                  ).map(([m, label]) => (
+                    <Button
+                      key={m}
+                      size="xs"
+                      variant={diseaseMetric === m ? "default" : "ghost"}
+                      onClick={() => setDiseaseMetric(m)}
+                    >
+                      {label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
+              <ShpChoroplethMap
+                geojson={customLayer.geojson}
+                diseases={customLayer.diseases}
+                metric={diseaseMetric}
+                selectedName={selectedShpDistrict}
+                onSelectName={setSelectedShpDistrict}
+              />
+
+              {selectedShpDistrict && (
+                <div className="rounded-lg border border-primary/25 bg-primary/5 px-4 py-2.5 text-xs">
+                  <strong>{selectedShpDistrict}</strong>:{" "}
+                  {selectedDiseaseRow
+                    ? `SC = ${selectedDiseaseRow.sc_count} kasus · Ikterus Neonatorum (Bayi Kuning) = ${selectedDiseaseRow.ikterus_count} kasus · Total = ${selectedDiseaseRow.total_kasus} kasus`
+                    : "Belum ada data penyakit untuk kecamatan ini."}
+                </div>
+              )}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Schematic Map + District Detail */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader className="flex flex-col gap-3 pb-3 sm:flex-row sm:items-center sm:justify-between">
             <CardTitle className="font-heading flex items-center gap-2 text-lg text-primary dark:text-[#D6EEEF]">
               <MapPin className="h-5 w-5 text-accent" />
-              Peta Skematik 8 Kecamatan Sleman
+              Peta Skematik Zonasi Mutu ({rows.length} Kecamatan)
             </CardTitle>
 
             <div className="flex items-center gap-1.5 rounded-md border border-border bg-muted/40 p-1">

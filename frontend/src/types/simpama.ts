@@ -4,7 +4,7 @@ export type KomponenAudit =
   | "Ketepatan Waktu"
   | "Aspek Legal";
 
-export type KasusType = "SC" | "Asfiksia";
+export type KasusType = string;
 
 export type StatusBerkas = "Lengkap" | "Tidak Lengkap";
 

@@ -6,17 +6,20 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
+  Clock,
   Command,
   Database,
   FileCode2,
   HelpCircle,
   Home,
+  LogOut,
   MapPin,
   Menu,
   Moon,
   Plus,
   RotateCcw,
   Search,
+  Shield,
   ShieldAlert,
   Sun,
   Trash2,
@@ -24,6 +27,8 @@ import {
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import AccessManagementDialog from "@/components/auth/AccessManagementDialog";
+import { useAuth } from "@/contexts/AuthContext";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -191,6 +196,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { user, remainingSeconds, logout } = useAuth();
+  const [accessOpen, setAccessOpen] = useState(false);
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -497,6 +504,41 @@ export default function AppShell({ children }: { children: ReactNode }) {
               <span className="hidden sm:inline">Tur</span>
             </Button>
 
+            <Badge
+              variant="outline"
+              title="Sisa waktu sesi sebelum auto-logout (3 menit)"
+              className="hidden gap-1 font-mono text-[11px] md:inline-flex"
+            >
+              <Clock className="h-3 w-3 text-primary" />
+              {String(Math.floor(remainingSeconds / 60)).padStart(2, "0")}:
+              {String(remainingSeconds % 60).padStart(2, "0")}
+            </Badge>
+
+            {(user?.role === "developer" || user?.role === "admin") && (
+              <Button
+                variant="outline"
+                size="sm"
+                data-testid="btn-manage-access"
+                onClick={() => setAccessOpen(true)}
+                className="gap-1.5"
+              >
+                <Shield className="h-3.5 w-3.5 text-primary" />
+                <span className="hidden lg:inline">Akses</span>
+              </Button>
+            )}
+
+            <Button
+              variant="outline"
+              size="sm"
+              data-testid="btn-logout"
+              onClick={() => logout("manual")}
+              title={`Keluar (${user?.email ?? ""})`}
+              className="gap-1.5"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span className="hidden lg:inline">Keluar</span>
+            </Button>
+
             <Button
               variant="outline"
               size="icon-sm"
@@ -687,6 +729,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <AccessManagementDialog open={accessOpen} onOpenChange={setAccessOpen} />
     </div>
   );
 }
