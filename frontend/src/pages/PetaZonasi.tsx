@@ -1,7 +1,10 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, FileSpreadsheet, Layers, MapPin, Upload } from "lucide-react";
+import { Download, FileSpreadsheet, Globe2, Layers, MapPin, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import BmkgLeafletMap, {
+  type BmkgMetric,
+} from "@/components/geo/BmkgLeafletMap";
 import ShpChoroplethMap, {
   type DiseaseCountRow,
   type DiseaseMetric,
@@ -61,6 +64,7 @@ export default function PetaZonasi() {
   const [selectedKecamatan, setSelectedKecamatan] = useState<string | null>(
     null,
   );
+  const [bmkgMetric, setBmkgMetric] = useState<BmkgMetric>("RATA_SKOR");
   const [diseaseMetric, setDiseaseMetric] =
     useState<DiseaseMetric>("total_kasus");
   const [selectedShpDistrict, setSelectedShpDistrict] = useState<string | null>(
@@ -148,6 +152,46 @@ export default function PetaZonasi() {
           Ekspor CSV untuk QGIS
         </Button>
       </div>
+
+      {/* Interactive BMKG-style Leaflet Map */}
+      <Card className="border-t-4 border-t-[#14808A]">
+        <CardHeader className="flex flex-col gap-3 pb-3 sm:flex-row sm:items-center sm:justify-between">
+          <CardTitle className="font-heading flex items-center gap-2 text-lg text-primary dark:text-[#D6EEEF]">
+            <Globe2 className="h-5 w-5 text-[#14808A]" />
+            Peta Interaktif Geografis (Gaya BMKG)
+          </CardTitle>
+
+          <div className="flex flex-wrap items-center gap-1 rounded-md border border-border bg-muted/40 p-1">
+            {(
+              [
+                ["RATA_SKOR", "Skor Mutu"],
+                ["SC", "Kasus SC"],
+                ["IKTERUS", "Ikterus"],
+                ["JML_RISIKO_TINGGI", "Risiko Tinggi"],
+              ] as Array<[BmkgMetric, string]>
+            ).map(([m, label]) => (
+              <Button
+                key={m}
+                size="xs"
+                variant={bmkgMetric === m ? "default" : "ghost"}
+                onClick={() => setBmkgMetric(m)}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
+        </CardHeader>
+        <CardContent>
+          <BmkgLeafletMap
+            geoRows={rows}
+            diseases={customLayer?.diseases ?? []}
+            uploadedGeoJson={customLayer?.geojson ?? null}
+            metric={bmkgMetric}
+            selectedKecamatan={selectedKecamatan}
+            onSelectKecamatan={setSelectedKecamatan}
+          />
+        </CardContent>
+      </Card>
 
       {/* Upload 2 Files: SHP Map + SC & Ikterus Disease Counts */}
       <Card className="border-t-4 border-t-primary">
