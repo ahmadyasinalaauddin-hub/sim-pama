@@ -35,7 +35,7 @@ class DashboardKpis(BaseModel):
     item_terendah_kode: str
     item_terendah_nama: str
     item_terendah_pct: float
-    angka_sc: number
+    angka_sc: float
 
 
 class MonthlyTrendPoint(BaseModel):
