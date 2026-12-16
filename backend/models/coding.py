@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-KasusType = Literal["SC", "Asfiksia"]
+KasusType = str
 StatusKoding = Literal["Sesuai", "Tidak Sesuai", ""]
 
 

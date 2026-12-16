@@ -113,8 +113,11 @@ async def get_stats_summary():
         if kode == "I12":
             pct_i12 = pct
 
+    kasus_list = list(dict.fromkeys(str(a.get("kasus", "")).strip() for a in audits if a.get("kasus")))
+    if not kasus_list:
+        kasus_list = ["SC", "Asfiksia"]
     case_comparison: list[CaseComparisonOut] = []
-    for kasus in ("SC", "Asfiksia"):
+    for kasus in kasus_list:
         sub = [a for a in audits if a.get("kasus") == kasus]
         cnt = len(sub)
         avg = round(sum(float(a.get("skor", 0)) for a in sub) / cnt, 1) if cnt > 0 else 0.0

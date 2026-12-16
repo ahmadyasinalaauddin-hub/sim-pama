@@ -141,9 +141,12 @@ async def get_dashboard_summary():
         item_terendah_nama = "Belum ada item audit"
         item_terendah_pct = 0.0
 
-    # Case comparison (SC vs Asfiksia)
+    # Case comparison (dynamic across all kasus values, e.g. SC, Asfiksia, Ikterus)
+    kasus_list = list(dict.fromkeys(str(a.get("kasus", "")).strip() for a in audits if a.get("kasus")))
+    if not kasus_list:
+        kasus_list = ["SC", "Asfiksia"]
     case_comparison: list[DashboardCaseBar] = []
-    for kasus_name in ("SC", "Asfiksia"):
+    for kasus_name in kasus_list:
         subset = [a for a in audits if a.get("kasus") == kasus_name]
         lkp = sum(1 for a in subset if a.get("status") == "Lengkap")
         tdk = len(subset) - lkp

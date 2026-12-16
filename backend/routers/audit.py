@@ -1,8 +1,9 @@
 """Router for Audit Berkas RM: CRUD, inline toggle, bulk delete, import/export."""
 
 import csv
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from io import BytesIO, StringIO
+import re
 import uuid
 
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
@@ -335,10 +336,15 @@ async def import_audits(file: UploadFile = File(...), dry_run: bool = Query(Fals
     if len(rows) < 2:
         return AuditImportResult(imported=0, total_rows=0, errors=[])
 
-    headers = [str(h or "").strip() for h in rows[0]]
-    col_idx = {h.lower(): idx for idx, h in enumerate(headers)}
+    def _norm_header(h: object) -> str:
+        return re.sub(r"[^a-z0-9]+", "_", str(h or "").strip().lower()).strip("_")
+
+    headers = [_norm_header(h) for h in rows[0]]
+    col_idx = {h: idx for idx, h in enumerate(headers) if h}
     audit_items = await db.audit_items.find({}, {"_id": 0, "kode": 1}).sort("urutan", 1).to_list(500)
     item_codes = [i["kode"] for i in audit_items]
+    diagnoses = await db.diagnoses.find({}, {"_id": 0}).to_list(500)
+    diag_map = {d["nama"]: d["kode_icd10"].strip().upper() for d in diagnoses}
     existing_rms = {
         d["kode_rm"]
         for d in await db.audits.find({}, {"_id": 0, "kode_rm": 1}).to_list(10000)
@@ -346,6 +352,7 @@ async def import_audits(file: UploadFile = File(...), dry_run: bool = Query(Fals
 
     errors: list[ImportRowError] = []
     valid_docs: list[dict] = []
+    coding_extras: dict[str, tuple[str, str]] = {}
     seen_rms: set[str] = set()
     now = datetime.now(timezone.utc)
 
@@ -353,18 +360,24 @@ async def import_audits(file: UploadFile = File(...), dry_run: bool = Query(Fals
         if not any(cell is not None and str(cell).strip() != "" for cell in row):
             continue
 
-        def _get(name: str) -> str:
-            idx = col_idx.get(name.lower())
-            if idx is None or idx >= len(row):
-                return ""
-            return str(row[idx] or "").strip()
+        def _get(*aliases: str) -> str:
+            for alias in aliases:
+                idx = col_idx.get(_norm_header(alias))
+                if idx is not None and idx < len(row):
+                    val = row[idx]
+                    if isinstance(val, (datetime, date)):
+                        return val.strftime("%Y-%m-%d")
+                    return str(val if val is not None else "").strip()
+            return ""
 
-        kode_rm = _get("kode_rm").upper()
-        tgl_pulang = _get("tgl_pulang")[:10]
-        kasus = _get("kasus")
-        kecamatan = _get("kecamatan")
-        rt_raw = _get("risiko_tinggi").lower()
+        kode_rm = _get("kode_rm", "kode_rm_anonim", "no_rm", "koderm").upper()
+        tgl_pulang = _get("tgl_pulang", "tanggal_pulang", "tgl_keluar")[:10]
+        kasus = _get("kasus", "jenis_kasus")
+        kecamatan = _get("kecamatan", "kecamatan_asal", "wilayah")
+        rt_raw = _get("risiko_tinggi", "rt").lower()
         risiko_tinggi = rt_raw in ("ya", "true", "1", "yes")
+        diag_resume = _get("diagnosis_di_resume", "diagnosis_resume", "diagnosis")
+        kode_tertulis = _get("kode_icd_10_tertulis", "kode_icd10_tertulis", "kode_tertulis").upper()
 
         if not kode_rm:
             errors.append(ImportRowError(row=r_num, kode_rm="-", message="Kode_RM kosong"))
@@ -372,8 +385,8 @@ async def import_audits(file: UploadFile = File(...), dry_run: bool = Query(Fals
         if kode_rm in existing_rms or kode_rm in seen_rms:
             errors.append(ImportRowError(row=r_num, kode_rm=kode_rm, message="Kode_RM duplikat"))
             continue
-        if kasus not in ("SC", "Asfiksia"):
-            errors.append(ImportRowError(row=r_num, kode_rm=kode_rm, message="Kasus harus SC atau Asfiksia"))
+        if not kasus:
+            errors.append(ImportRowError(row=r_num, kode_rm=kode_rm, message="Kasus wajib diisi"))
             continue
         if not tgl_pulang or not kecamatan:
             errors.append(ImportRowError(row=r_num, kode_rm=kode_rm, message="Tgl_Pulang dan Kecamatan wajib diisi"))
@@ -386,6 +399,8 @@ async def import_audits(file: UploadFile = File(...), dry_run: bool = Query(Fals
 
         skor, status, clean_items = await _compute_score_and_status(items_map)
         seen_rms.add(kode_rm)
+        if diag_resume or kode_tertulis:
+            coding_extras[kode_rm] = (diag_resume, kode_tertulis)
         valid_docs.append(
             {
                 "id": str(uuid.uuid4()),
@@ -405,6 +420,18 @@ async def import_audits(file: UploadFile = File(...), dry_run: bool = Query(Fals
     if not dry_run and valid_docs:
         await db.audits.insert_many(valid_docs)
         for d in valid_docs:
+            diag_r, kode_t = coding_extras.get(d["kode_rm"], ("", ""))
+            if diag_r:
+                kode_b = diag_map.get(diag_r, "tidak ditemukan")
+                if not kode_t:
+                    c_status = ""
+                elif kode_b == "tidak ditemukan":
+                    c_status = "Tidak Sesuai"
+                else:
+                    c_status = "Sesuai" if kode_t == kode_b else "Tidak Sesuai"
+            else:
+                kode_b = ""
+                c_status = ""
             await db.codings.update_one(
                 {"kode_rm": d["kode_rm"]},
                 {
@@ -412,10 +439,10 @@ async def import_audits(file: UploadFile = File(...), dry_run: bool = Query(Fals
                         "id": str(uuid.uuid4()),
                         "kode_rm": d["kode_rm"],
                         "kasus": d["kasus"],
-                        "diagnosis_resume": "",
-                        "kode_tertulis": "",
-                        "kode_benar": "",
-                        "status": "",
+                        "diagnosis_resume": diag_r,
+                        "kode_tertulis": kode_t,
+                        "kode_benar": kode_b,
+                        "status": c_status,
                         "created_at": now,
                         "updated_at": now,
                     }
