@@ -10,7 +10,6 @@ from fastapi import APIRouter, File, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
 import openpyxl
 from pydantic import BaseModel
-import shapefile
 
 from lib.db import db
 from seed import DEFAULT_DISTRICTS, DEFAULT_PARAMS
@@ -235,6 +234,8 @@ def _extract_district_name(props: dict) -> str:
 @router.post("/upload-map")
 async def upload_qgis_map(file: UploadFile = File(...)):
     """Upload QGIS Shapefile (.zip containing .shp+.dbf, standalone .shp, or .geojson)."""
+    import shapefile
+
     raw = await file.read()
     filename = (file.filename or "").lower()
     features: list[dict] = []
