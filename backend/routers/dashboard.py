@@ -144,7 +144,7 @@ async def get_dashboard_summary():
     # Case comparison (dynamic across all kasus values, e.g. SC, Asfiksia, Ikterus)
     kasus_list = list(dict.fromkeys(str(a.get("kasus", "")).strip() for a in audits if a.get("kasus")))
     if not kasus_list:
-        kasus_list = ["Hipoglikemia", "Ikterus neonatorum"]
+        kasus_list = ["Hipoglikemia neonatal", "Ikterus neonatorum", "Asfiksia"]
     case_comparison: list[DashboardCaseBar] = []
     for kasus_name in kasus_list:
         subset = [a for a in audits if a.get("kasus") == kasus_name]

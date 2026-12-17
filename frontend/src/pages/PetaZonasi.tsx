@@ -165,8 +165,9 @@ export default function PetaZonasi() {
             {(
               [
                 ["RATA_SKOR", "Skor Mutu"],
-                ["HIPOGLIKEMIA", "Hipoglikemia"],
+                ["HIPOGLIKEMIA", "Hipoglikemia neonatal"],
                 ["IKTERUS", "Ikterus neonatorum"],
+                ["ASFIKSIA", "Asfiksia"],
                 ["JML_RISIKO_TINGGI", "Risiko Tinggi"],
               ] as Array<[BmkgMetric, string]>
             ).map(([m, label]) => (
@@ -235,7 +236,7 @@ export default function PetaZonasi() {
 
             <div className="space-y-1.5 rounded-lg border border-border bg-muted/25 p-3.5">
               <Label htmlFor="upload-disease-xlsx" className="font-semibold">
-                2. Data Jumlah Penyakit Hipoglikemia & Ikterus Neonatorum (.xlsx / .csv)
+                2. Data Jumlah Penyakit Hipoglikemia neonatal, Ikterus neonatorum & Asfiksia (.xlsx / .csv)
               </Label>
               <Input
                 id="upload-disease-xlsx"

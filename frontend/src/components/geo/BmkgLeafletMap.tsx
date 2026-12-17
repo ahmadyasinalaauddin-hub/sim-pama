@@ -13,6 +13,7 @@ export type BmkgMetric =
   | "RATA_SKOR"
   | "HIPOGLIKEMIA"
   | "IKTERUS"
+  | "ASFIKSIA"
   | "JML_RISIKO_TINGGI";
 
 export type BasemapType = "osm" | "satellite" | "dark";
@@ -91,6 +92,13 @@ function getZoneColor(
   }
   if (metric === "IKTERUS") {
     const v = geoRow?.jml_ikterus ?? disRow?.ikterus_count ?? 0;
+    if (v >= 4) return "#C0392B";
+    if (v >= 2) return "#E4572E";
+    if (v >= 1) return "#E9B44C";
+    return "#3E9B6B";
+  }
+  if (metric === "ASFIKSIA") {
+    const v = geoRow?.jml_asfiksia ?? 0;
     if (v >= 4) return "#C0392B";
     if (v >= 2) return "#E4572E";
     if (v >= 1) return "#E9B44C";
@@ -210,8 +218,9 @@ export default function BmkgLeafletMap({
           </div>
           <div>Total Kasus Audit: <b>${gr?.jml_kasus ?? dr?.total_kasus ?? 0}</b></div>
           <div>Rata-rata Skor: <b>${gr ? `${formatDecimal(gr.rata_skor)}%` : "—"}</b> (${gr?.kategori ?? "Tidak ada data"})</div>
-          <div>Hipoglikemia: <b>${gr?.jml_hipoglikemia ?? dr?.sc_count ?? 0}</b></div>
-          <div>Ikterus Neonatorum: <b>${gr?.jml_ikterus ?? dr?.ikterus_count ?? 0}</b></div>
+          <div>Hipoglikemia neonatal: <b>${gr?.jml_hipoglikemia ?? dr?.sc_count ?? 0}</b></div>
+          <div>Ikterus neonatorum: <b>${gr?.jml_ikterus ?? dr?.ikterus_count ?? 0}</b></div>
+          <div>Asfiksia: <b>${gr?.jml_asfiksia ?? 0}</b></div>
           <div>Risiko Tinggi: <b>${gr?.jml_risiko_tinggi ?? 0}</b></div>
         </div>
       `;
@@ -277,11 +286,13 @@ export default function BmkgLeafletMap({
             ? `${gr?.jml_hipoglikemia ?? dr?.sc_count ?? 0} Hipo`
             : metric === "IKTERUS"
               ? `${gr?.jml_ikterus ?? dr?.ikterus_count ?? 0} Ikt`
-              : metric === "JML_RISIKO_TINGGI"
-                ? `${gr?.jml_risiko_tinggi ?? 0} RT`
-                : gr && gr.jml_kasus > 0
-                  ? `${formatDecimal(gr.rata_skor)}%`
-                  : "0";
+              : metric === "ASFIKSIA"
+                ? `${gr?.jml_asfiksia ?? 0} Asf`
+                : metric === "JML_RISIKO_TINGGI"
+                  ? `${gr?.jml_risiko_tinggi ?? 0} RT`
+                  : gr && gr.jml_kasus > 0
+                    ? `${formatDecimal(gr.rata_skor)}%`
+                    : "0";
 
         const marker = L.marker(coords, {
           interactive: false,

@@ -23,6 +23,7 @@ class GeoRowOut(BaseModel):
     jml_kasus: int
     jml_hipoglikemia: int = 0
     jml_ikterus: int = 0
+    jml_asfiksia: int = 0
     rata_skor: float
     jml_tidak_lengkap: int
     jml_risiko_tinggi: int
@@ -96,6 +97,7 @@ async def build_geo_summary() -> GeoDistrictsResponse:
     total_kasus = 0
     total_hipo = 0
     total_ikterus = 0
+    total_asfiksia = 0
     total_skor_sum = 0.0
     total_tidak_lengkap = 0
     total_risiko_tinggi = 0
@@ -107,6 +109,7 @@ async def build_geo_summary() -> GeoDistrictsResponse:
         jml_kasus = len(items)
         jml_hipo = sum(1 for x in items if "hipoglikemia" in str(x.get("kasus", "")).lower())
         jml_ikterus = sum(1 for x in items if "ikterus" in str(x.get("kasus", "")).lower())
+        jml_asfiksia = sum(1 for x in items if "asfiksia" in str(x.get("kasus", "")).lower())
         rata_skor = (
             round(sum(float(x.get("skor", 0)) for x in items) / jml_kasus, 1)
             if jml_kasus > 0
@@ -130,6 +133,7 @@ async def build_geo_summary() -> GeoDistrictsResponse:
                 jml_kasus=jml_kasus,
                 jml_hipoglikemia=jml_hipo,
                 jml_ikterus=jml_ikterus,
+                jml_asfiksia=jml_asfiksia,
                 rata_skor=rata_skor,
                 jml_tidak_lengkap=jml_tidak_lengkap,
                 jml_risiko_tinggi=jml_risiko_tinggi,
@@ -141,6 +145,7 @@ async def build_geo_summary() -> GeoDistrictsResponse:
         total_kasus += jml_kasus
         total_hipo += jml_hipo
         total_ikterus += jml_ikterus
+        total_asfiksia += jml_asfiksia
         total_skor_sum += sum(float(x.get("skor", 0)) for x in items)
         total_tidak_lengkap += jml_tidak_lengkap
         total_risiko_tinggi += jml_risiko_tinggi
@@ -157,6 +162,7 @@ async def build_geo_summary() -> GeoDistrictsResponse:
         jml_kasus=total_kasus,
         jml_hipoglikemia=total_hipo,
         jml_ikterus=total_ikterus,
+        jml_asfiksia=total_asfiksia,
         rata_skor=total_rata,
         jml_tidak_lengkap=total_tidak_lengkap,
         jml_risiko_tinggi=total_risiko_tinggi,

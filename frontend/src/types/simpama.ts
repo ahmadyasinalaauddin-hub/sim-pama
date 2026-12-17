@@ -111,6 +111,7 @@ export interface GeoRow {
   jml_kasus: number;
   jml_hipoglikemia?: number;
   jml_ikterus?: number;
+  jml_asfiksia?: number;
   rata_skor: number;
   jml_tidak_lengkap: number;
   jml_risiko_tinggi: number;

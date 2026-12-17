@@ -70,7 +70,7 @@ export default function RekapStatistik() {
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Perhitungan otomatis kelengkapan per item, ringkasan skor,
-            perbandingan kasus Hipoglikemia vs Ikterus neonatorum, dan komponen
+            perbandingan kasus Hipoglikemia neonatal, Ikterus neonatorum, dan Asfiksia, serta komponen
             mutu.
           </p>
         </div>
@@ -267,7 +267,7 @@ export default function RekapStatistik() {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="font-heading text-base text-primary dark:text-[#D6EEEF]">
-                  C. Perbandingan Per Kasus (Hipoglikemia vs Ikterus neonatorum)
+                  C. Perbandingan Per Kasus (Hipoglikemia neonatal, Ikterus neonatorum, Asfiksia)
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">

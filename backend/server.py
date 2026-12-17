@@ -61,27 +61,27 @@ async def _ensure_initialized() -> None:
             if await db.districts.find_one({"nama": "Sleman"}):
                 await db.districts.delete_many({})
                 await db.districts.insert_many([dict(d) for d in DEFAULT_DISTRICTS])
-            # Migrate kasus labels: SC -> Hipoglikemia, Ikterus/Asfiksia -> Ikterus neonatorum
-            await db.audits.update_many({"kasus": "SC"}, {"$set": {"kasus": "Hipoglikemia"}})
+            # Migrate kasus labels: Hipoglikemia -> Hipoglikemia neonatal
             await db.audits.update_many(
-                {"kasus": {"$in": ["Ikterus", "Asfiksia"]}},
+                {"kasus": {"$in": ["SC", "Hipoglikemia"]}},
+                {"$set": {"kasus": "Hipoglikemia neonatal"}},
+            )
+            await db.audits.update_many(
+                {"kasus": "Ikterus"},
                 {"$set": {"kasus": "Ikterus neonatorum"}},
             )
-            await db.codings.update_many({"kasus": "SC"}, {"$set": {"kasus": "Hipoglikemia"}})
             await db.codings.update_many(
-                {"kasus": {"$in": ["Ikterus", "Asfiksia"]}},
+                {"kasus": {"$in": ["SC", "Hipoglikemia"]}},
+                {"$set": {"kasus": "Hipoglikemia neonatal"}},
+            )
+            await db.codings.update_many(
+                {"kasus": "Ikterus"},
                 {"$set": {"kasus": "Ikterus neonatorum"}},
             )
-            # Ensure ICD-10 2019 Hipoglikemia & Ikterus neonatorum diagnoses exist
-            for d in DEFAULT_DIAGNOSES:
-                if not await db.diagnoses.find_one({"nama": d["nama"]}):
-                    await db.diagnoses.insert_one(
-                        {
-                            "id": str(uuid.uuid4()),
-                            "nama": d["nama"],
-                            "kode_icd10": d["kode_icd10"],
-                        }
-                    )
+            # Replace/organize diagnoses with full ICD-10 2019 catalog if not yet upgraded
+            if not await db.diagnoses.find_one({"id": "diag-37"}):
+                await db.diagnoses.delete_many({})
+                await db.diagnoses.insert_many([dict(d) for d in DEFAULT_DIAGNOSES])
         _init_done = True
 
 
