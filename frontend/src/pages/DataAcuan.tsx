@@ -6,10 +6,11 @@ import {
   Pencil,
   Plus,
   Save,
+  Search,
   Trash2,
   Upload,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -232,6 +233,20 @@ export default function DataAcuan() {
     editing: DiagnosisRef | null;
   }>({ open: false, editing: null });
   const [diagForm, setDiagForm] = useState({ nama: "", kode_icd10: "" });
+  const [diagSearch, setDiagSearch] = useState("");
+
+  const filteredDiagnoses = useMemo(() => {
+    const q = diagSearch.trim().toLowerCase();
+    const sorted = [...diagnoses].sort((a, b) =>
+      a.kode_icd10.localeCompare(b.kode_icd10),
+    );
+    if (!q) return sorted;
+    return sorted.filter(
+      (d) =>
+        d.nama.toLowerCase().includes(q) ||
+        d.kode_icd10.toLowerCase().includes(q),
+    );
+  }, [diagnoses, diagSearch]);
 
   const openDiagModal = (row: DiagnosisRef | null) => {
     setDiagForm(
@@ -652,19 +667,31 @@ export default function DataAcuan() {
             </span>
           </div>
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <CardTitle className="font-heading text-lg text-primary dark:text-[#D6EEEF]">
-                Diagnosis Prioritas & Kode ICD-10 Acuan
+                Katalog ICD-10 (2019) & Diagnosis Prioritas ({filteredDiagnoses.length})
               </CardTitle>
-              <Button
-                size="sm"
-                onClick={() => openDiagModal(null)}
-                data-testid="btn-add-diagnosis"
-                className="gap-1.5"
-              >
-                <Plus className="h-4 w-4" />
-                Tambah Diagnosis
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative w-[220px]">
+                  <Search className="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    value={diagSearch}
+                    onChange={(e) => setDiagSearch(e.target.value)}
+                    placeholder="Cari kode / diagnosis..."
+                    className="h-8 pl-8 text-xs"
+                    data-testid="input-search-diagnoses"
+                  />
+                </div>
+                <Button
+                  size="sm"
+                  onClick={() => openDiagModal(null)}
+                  data-testid="btn-add-diagnosis"
+                  className="gap-1.5"
+                >
+                  <Plus className="h-4 w-4" />
+                  Tambah Diagnosis
+                </Button>
+              </div>
             </CardHeader>
             <CardContent className="p-0">
               <Table>
@@ -676,7 +703,7 @@ export default function DataAcuan() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {diagnoses.map((row) => (
+                  {filteredDiagnoses.map((row) => (
                     <TableRow key={row.id}>
                       <TableCell className="font-medium">{row.nama}</TableCell>
                       <TableCell className="font-mono font-bold text-primary dark:text-[#D6EEEF]">
