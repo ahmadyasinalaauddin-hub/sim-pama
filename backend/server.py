@@ -74,11 +74,14 @@ async def _ensure_initialized() -> None:
             )
             # Ensure ICD-10 2019 Hipoglikemia & Ikterus neonatorum diagnoses exist
             for d in DEFAULT_DIAGNOSES:
-                await db.diagnoses.update_one(
-                    {"nama": d["nama"]},
-                    {"$setOnInsert": dict(d)},
-                    upsert=True,
-                )
+                if not await db.diagnoses.find_one({"nama": d["nama"]}):
+                    await db.diagnoses.insert_one(
+                        {
+                            "id": str(uuid.uuid4()),
+                            "nama": d["nama"],
+                            "kode_icd10": d["kode_icd10"],
+                        }
+                    )
         _init_done = True
 
 
