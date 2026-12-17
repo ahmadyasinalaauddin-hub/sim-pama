@@ -17,13 +17,17 @@ def _evaluate_coding(
 ) -> tuple[str, str]:
     diag = diagnosis_resume.strip()
     written = kode_tertulis.strip().upper()
-    if not diag:
+    if not diag and not written:
         return "", ""
-    kode_benar = diag_map.get(diag, "tidak ditemukan")
+    kode_benar = diag_map.get(diag, "") if diag else ""
     if not written:
-        return kode_benar, ""
-    if kode_benar == "tidak ditemukan":
-        return kode_benar, "Tidak Sesuai"
+        return kode_benar or "bebas / belum ditentukan", ""
+    if not kode_benar:
+        # Free ICD-10 code mode: if diagnosis is custom/free text, validate standard ICD-10 pattern
+        import re
+        if re.match(r"^[A-Z][0-9]{2}(\.[0-9A-Z]{1,2})?$", written):
+            return written, "Sesuai"
+        return "format ICD-10 tidak valid", "Tidak Sesuai"
     return kode_benar, ("Sesuai" if written == kode_benar else "Tidak Sesuai")
 
 

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowRight,
+  BookOpen,
   Check,
   CheckCircle2,
   HelpCircle,
@@ -15,6 +16,13 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -31,6 +39,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { ICD10_2019_CATALOG } from "@/data/icd10Catalog";
 import { apiGet, apiPut } from "@/lib/api";
 import { formatDecimal } from "@/lib/calculations";
 import { cn } from "@/lib/utils";
@@ -41,6 +50,8 @@ export default function Kodifikasi() {
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [catalogOpen, setCatalogOpen] = useState(false);
+  const [catalogQuery, setCatalogQuery] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<{
     diagnosis_resume: string;
@@ -132,6 +143,17 @@ export default function Kodifikasi() {
     });
   }, [codings, statusFilter, search]);
 
+  const filteredCatalog = useMemo(() => {
+    const q = catalogQuery.trim().toLowerCase();
+    if (!q) return ICD10_2019_CATALOG;
+    return ICD10_2019_CATALOG.filter(
+      (item) =>
+        item.code.toLowerCase().includes(q) ||
+        item.title.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q),
+    );
+  }, [catalogQuery]);
+
   const donutData = [
     { name: "Sesuai", value: stats.sesuai, color: "#3E9B6B" },
     { name: "Tidak Sesuai", value: stats.tidakSesuai, color: "#C0392B" },
@@ -140,14 +162,26 @@ export default function Kodifikasi() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-heading text-2xl font-bold tracking-tight text-primary dark:text-[#D6EEEF] sm:text-3xl">
-          Kodifikasi ICD-10
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Validasi kesesuaian kode ICD-10 tertulis pada berkas RM terhadap kode
-          acuan diagnosis resume.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-primary dark:text-[#D6EEEF] sm:text-3xl">
+            Kodifikasi ICD-10 (2019)
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Validasi dan input bebas kode ICD-10 (2019) untuk diagnosis resume
+            Kamar Bersalin (VK), tanpa terikat satu kode tertentu.
+          </p>
+        </div>
+
+        <Button
+          variant="outline"
+          onClick={() => setCatalogOpen(true)}
+          data-testid="btn-open-icd10-catalog"
+          className="gap-2 self-start sm:self-auto"
+        >
+          <BookOpen className="h-4 w-4 text-primary" />
+          Katalog ICD-10 (2019)
+        </Button>
       </div>
 
       {/* Summary Cards + Donut */}
@@ -283,6 +317,19 @@ export default function Kodifikasi() {
                     {d.nama}
                   </option>
                 ))}
+                {ICD10_2019_CATALOG.map((item) => (
+                  <option key={`cat-${item.code}`} value={item.code}>
+                    {item.title}
+                  </option>
+                ))}
+              </datalist>
+              <datalist id="diagnosis-suggestions">
+                {diagnoses.map((d) => (
+                  <option key={`diag-${d.id}`} value={d.nama} />
+                ))}
+                {ICD10_2019_CATALOG.map((item) => (
+                  <option key={`catdiag-${item.code}`} value={item.title} />
+                ))}
               </datalist>
 
               <Table>
@@ -324,23 +371,18 @@ export default function Kodifikasi() {
                         </TableCell>
                         <TableCell>
                           {isEditing ? (
-                            <Select
+                            <Input
+                              list="diagnosis-suggestions"
                               value={draft.diagnosis_resume}
-                              onValueChange={(v) =>
-                                setDraft({ ...draft, diagnosis_resume: v })
+                              onChange={(e) =>
+                                setDraft({
+                                  ...draft,
+                                  diagnosis_resume: e.target.value,
+                                })
                               }
-                            >
-                              <SelectTrigger className="w-full text-xs">
-                                <SelectValue placeholder="Pilih diagnosis" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {diagnoses.map((d) => (
-                                  <SelectItem key={d.id} value={d.nama}>
-                                    {d.nama} ({d.kode_icd10})
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                              placeholder="Ketik atau pilih diagnosis..."
+                              className="h-8 min-w-[220px] text-xs"
+                            />
                           ) : (
                             <span className="text-sm">
                               {row.diagnosis_resume || "—"}
@@ -450,6 +492,73 @@ export default function Kodifikasi() {
           )}
         </CardContent>
       </Card>
+
+      {/* ICD-10 (2019) Reference Catalog Dialog */}
+      <Dialog open={catalogOpen} onOpenChange={setCatalogOpen}>
+        <DialogContent className="max-h-[85vh] overflow-hidden sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="font-heading flex items-center gap-2 text-xl text-primary dark:text-[#D6EEEF]">
+              <BookOpen className="h-5 w-5" />
+              Referensi Katalog ICD-10 (2019) — Maternal & Neonatal
+            </DialogTitle>
+            <DialogDescription>
+              Cari kode atau nama penyakit (Ikterus neonatorum, Hipoglikemia,
+              persalinan, dan neonatal). Saat mengedit baris, Anda juga bebas
+              mengetik kode ICD-10 lain.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3">
+            <div className="relative">
+              <Search className="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground" />
+              <Input
+                value={catalogQuery}
+                onChange={(e) => setCatalogQuery(e.target.value)}
+                placeholder="Cari kode (mis. P59, P70, E16) atau diagnosis..."
+                className="pl-8"
+              />
+            </div>
+
+            <div className="max-h-[52vh] divide-y divide-border overflow-y-auto rounded-lg border border-border">
+              {filteredCatalog.map((item) => (
+                <div
+                  key={item.code}
+                  className="flex items-center justify-between gap-3 px-3 py-2 text-xs hover:bg-muted/40"
+                >
+                  <div>
+                    <span className="font-mono text-sm font-bold text-primary dark:text-[#D6EEEF]">
+                      {item.code}
+                    </span>{" "}
+                    <span className="font-medium text-foreground">
+                      — {item.title}
+                    </span>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <Badge variant="outline" className="text-[10px]">
+                      {item.category}
+                    </Badge>
+                    {editingId && draft && (
+                      <Button
+                        size="xs"
+                        variant="outline"
+                        onClick={() => {
+                          setDraft({
+                            diagnosis_resume: item.title,
+                            kode_tertulis: item.code,
+                          });
+                          setCatalogOpen(false);
+                        }}
+                      >
+                        Pakai
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

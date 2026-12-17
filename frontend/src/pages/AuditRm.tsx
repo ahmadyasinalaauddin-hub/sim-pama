@@ -214,7 +214,7 @@ export default function AuditRm() {
             Audit & Pendataan Berkas Kamar Bersalin (VK)
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Pendataan berkas persalinan VK (SC & Ikterus Neonatorum).
+            Pendataan berkas persalinan VK (Hipoglikemia & Ikterus neonatorum).
             Klik sel 1/0 untuk ubah cepat inline atau buka drawer input lengkap.
           </p>
         </div>
@@ -295,8 +295,10 @@ export default function AuditRm() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="ALL">Semua Kasus</SelectItem>
-              <SelectItem value="SC">SC</SelectItem>
-              <SelectItem value="Ikterus">Ikterus</SelectItem>
+              <SelectItem value="Hipoglikemia">Hipoglikemia</SelectItem>
+              <SelectItem value="Ikterus neonatorum">
+                Ikterus neonatorum
+              </SelectItem>
             </SelectContent>
           </Select>
 

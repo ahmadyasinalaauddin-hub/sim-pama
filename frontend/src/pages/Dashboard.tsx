@@ -463,7 +463,7 @@ export default function Dashboard() {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="font-heading text-base text-primary dark:text-[#D6EEEF]">
-                  Kelengkapan Berkas Per Kasus (SC vs Asfiksia)
+                  Kelengkapan Berkas Per Kasus (Hipoglikemia vs Ikterus neonatorum)
                 </CardTitle>
               </CardHeader>
               <CardContent className="h-[260px]">

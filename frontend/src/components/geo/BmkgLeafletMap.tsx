@@ -11,7 +11,7 @@ import type { GeoRow } from "@/types/simpama";
 
 export type BmkgMetric =
   | "RATA_SKOR"
-  | "SC"
+  | "HIPOGLIKEMIA"
   | "IKTERUS"
   | "JML_RISIKO_TINGGI";
 
@@ -82,15 +82,15 @@ function getZoneColor(
   disRow: DiseaseCountRow | undefined,
   metric: BmkgMetric,
 ): string {
-  if (metric === "SC") {
-    const v = disRow?.sc_count ?? 0;
+  if (metric === "HIPOGLIKEMIA") {
+    const v = geoRow?.jml_hipoglikemia ?? disRow?.sc_count ?? 0;
     if (v >= 4) return "#C0392B";
     if (v >= 2) return "#E4572E";
     if (v >= 1) return "#E9B44C";
     return "#3E9B6B";
   }
   if (metric === "IKTERUS") {
-    const v = disRow?.ikterus_count ?? 0;
+    const v = geoRow?.jml_ikterus ?? disRow?.ikterus_count ?? 0;
     if (v >= 4) return "#C0392B";
     if (v >= 2) return "#E4572E";
     if (v >= 1) return "#E9B44C";
@@ -210,8 +210,8 @@ export default function BmkgLeafletMap({
           </div>
           <div>Total Kasus Audit: <b>${gr?.jml_kasus ?? dr?.total_kasus ?? 0}</b></div>
           <div>Rata-rata Skor: <b>${gr ? `${formatDecimal(gr.rata_skor)}%` : "—"}</b> (${gr?.kategori ?? "Tidak ada data"})</div>
-          <div>Kasus SC: <b>${dr?.sc_count ?? 0}</b></div>
-          <div>Ikterus Neonatorum: <b>${dr?.ikterus_count ?? 0}</b></div>
+          <div>Hipoglikemia: <b>${gr?.jml_hipoglikemia ?? dr?.sc_count ?? 0}</b></div>
+          <div>Ikterus Neonatorum: <b>${gr?.jml_ikterus ?? dr?.ikterus_count ?? 0}</b></div>
           <div>Risiko Tinggi: <b>${gr?.jml_risiko_tinggi ?? 0}</b></div>
         </div>
       `;
@@ -273,10 +273,10 @@ export default function BmkgLeafletMap({
         poly.addTo(group);
 
         const labelVal =
-          metric === "SC"
-            ? `${dr?.sc_count ?? 0} SC`
+          metric === "HIPOGLIKEMIA"
+            ? `${gr?.jml_hipoglikemia ?? dr?.sc_count ?? 0} Hipo`
             : metric === "IKTERUS"
-              ? `${dr?.ikterus_count ?? 0} Ikt`
+              ? `${gr?.jml_ikterus ?? dr?.ikterus_count ?? 0} Ikt`
               : metric === "JML_RISIKO_TINGGI"
                 ? `${gr?.jml_risiko_tinggi ?? 0} RT`
                 : gr && gr.jml_kasus > 0

@@ -115,7 +115,7 @@ async def get_stats_summary():
 
     kasus_list = list(dict.fromkeys(str(a.get("kasus", "")).strip() for a in audits if a.get("kasus")))
     if not kasus_list:
-        kasus_list = ["SC", "Asfiksia"]
+        kasus_list = ["Hipoglikemia", "Ikterus neonatorum"]
     case_comparison: list[CaseComparisonOut] = []
     for kasus in kasus_list:
         sub = [a for a in audits if a.get("kasus") == kasus]

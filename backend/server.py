@@ -24,7 +24,7 @@ from routers.risk import router as risk_router  # noqa: E402
 from routers.stats import router as stats_router  # noqa: E402
 from routers.system import router as system_router  # noqa: E402
 from routers.workbook import router as workbook_router  # noqa: E402
-from seed import DEFAULT_DISTRICTS, reset_to_seed  # noqa: E402
+from seed import DEFAULT_DIAGNOSES, DEFAULT_DISTRICTS, reset_to_seed  # noqa: E402
 
 
 class StatusCheckCreate(BaseModel):
@@ -57,9 +57,28 @@ async def _ensure_initialized() -> None:
         await ensure_default_users()
         if await db.params.count_documents({}) == 0 and await db.audit_items.count_documents({}) == 0:
             await reset_to_seed()
-        elif await db.districts.find_one({"nama": "Sleman"}):
-            await db.districts.delete_many({})
-            await db.districts.insert_many([dict(d) for d in DEFAULT_DISTRICTS])
+        else:
+            if await db.districts.find_one({"nama": "Sleman"}):
+                await db.districts.delete_many({})
+                await db.districts.insert_many([dict(d) for d in DEFAULT_DISTRICTS])
+            # Migrate kasus labels: SC -> Hipoglikemia, Ikterus/Asfiksia -> Ikterus neonatorum
+            await db.audits.update_many({"kasus": "SC"}, {"$set": {"kasus": "Hipoglikemia"}})
+            await db.audits.update_many(
+                {"kasus": {"$in": ["Ikterus", "Asfiksia"]}},
+                {"$set": {"kasus": "Ikterus neonatorum"}},
+            )
+            await db.codings.update_many({"kasus": "SC"}, {"$set": {"kasus": "Hipoglikemia"}})
+            await db.codings.update_many(
+                {"kasus": {"$in": ["Ikterus", "Asfiksia"]}},
+                {"$set": {"kasus": "Ikterus neonatorum"}},
+            )
+            # Ensure ICD-10 2019 Hipoglikemia & Ikterus neonatorum diagnoses exist
+            for d in DEFAULT_DIAGNOSES:
+                await db.diagnoses.update_one(
+                    {"nama": d["nama"]},
+                    {"$setOnInsert": dict(d)},
+                    upsert=True,
+                )
         _init_done = True
 
 

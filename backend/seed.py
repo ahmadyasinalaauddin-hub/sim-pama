@@ -158,18 +158,18 @@ DEFAULT_AUDIT_ITEMS = [
 ]
 
 DEFAULT_DIAGNOSES = [
-    {"id": "diag-1", "nama": "Perdarahan postpartum (atonia uteri)", "kode_icd10": "O72.1"},
-    {"id": "diag-2", "nama": "Preeklamsia berat", "kode_icd10": "O14.1"},
-    {"id": "diag-3", "nama": "Preeklamsia ringan–sedang", "kode_icd10": "O14.0"},
-    {"id": "diag-4", "nama": "Ketuban pecah dini", "kode_icd10": "O42.9"},
-    {"id": "diag-5", "nama": "Disproporsi sefalopelvik", "kode_icd10": "O33.9"},
-    {"id": "diag-6", "nama": "Bekas luka uterus (riwayat SC)", "kode_icd10": "O34.2"},
-    {"id": "diag-7", "nama": "Asfiksia lahir berat", "kode_icd10": "P21.0"},
-    {"id": "diag-8", "nama": "Asfiksia lahir ringan/sedang", "kode_icd10": "P21.1"},
-    {"id": "diag-9", "nama": "BBLR (1000–2499 g)", "kode_icd10": "P07.1"},
-    {"id": "diag-10", "nama": "Prematur (lainnya)", "kode_icd10": "P07.3"},
-    {"id": "diag-11", "nama": "Ikterus neonatorum pada bayi prematur", "kode_icd10": "P59.0"},
-    {"id": "diag-12", "nama": "Ikterus neonatorum (tidak spesifik)", "kode_icd10": "P59.9"},
+    {"id": "diag-1", "nama": "Ikterus neonatorum (tidak spesifik)", "kode_icd10": "P59.9"},
+    {"id": "diag-2", "nama": "Ikterus neonatorum pada bayi prematur", "kode_icd10": "P59.0"},
+    {"id": "diag-3", "nama": "Ikterus neonatorum akibat sebab tertentu lainnya", "kode_icd10": "P59.8"},
+    {"id": "diag-4", "nama": "Ikterus neonatorum akibat hemolisis berlebihan", "kode_icd10": "P58.9"},
+    {"id": "diag-5", "nama": "Hipoglikemia neonatus lainnya", "kode_icd10": "P70.4"},
+    {"id": "diag-6", "nama": "Hipoglikemia neonatus iatrogenik", "kode_icd10": "P70.3"},
+    {"id": "diag-7", "nama": "Hipoglikemia neonatus transien lainnya", "kode_icd10": "P70.8"},
+    {"id": "diag-8", "nama": "Hipoglikemia neonatus tidak spesifik", "kode_icd10": "P70.9"},
+    {"id": "diag-9", "nama": "Hipoglikemia (tidak spesifik)", "kode_icd10": "E16.2"},
+    {"id": "diag-10", "nama": "BBLR (1000–2499 g)", "kode_icd10": "P07.1"},
+    {"id": "diag-11", "nama": "Prematur (lainnya)", "kode_icd10": "P07.3"},
+    {"id": "diag-12", "nama": "Perdarahan postpartum (atonia uteri)", "kode_icd10": "O72.1"},
 ]
 
 DEFAULT_DISTRICTS = [

@@ -109,6 +109,8 @@ export interface GeoRow {
   kode_wilayah: string;
   kecamatan: string;
   jml_kasus: number;
+  jml_hipoglikemia?: number;
+  jml_ikterus?: number;
   rata_skor: number;
   jml_tidak_lengkap: number;
   jml_risiko_tinggi: number;

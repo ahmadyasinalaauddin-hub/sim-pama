@@ -21,6 +21,8 @@ class GeoRowOut(BaseModel):
     kode_wilayah: str
     kecamatan: str
     jml_kasus: int
+    jml_hipoglikemia: int = 0
+    jml_ikterus: int = 0
     rata_skor: float
     jml_tidak_lengkap: int
     jml_risiko_tinggi: int
@@ -61,7 +63,7 @@ async def build_geo_summary() -> GeoDistrictsResponse:
 
     audits = await db.audits.find(
         {},
-        {"_id": 0, "kecamatan": 1, "skor": 1, "status": 1, "risiko_tinggi": 1},
+        {"_id": 0, "kecamatan": 1, "kasus": 1, "skor": 1, "status": 1, "risiko_tinggi": 1},
     ).to_list(5000)
 
     by_kec: dict[str, list[dict]] = {}
@@ -92,6 +94,8 @@ async def build_geo_summary() -> GeoDistrictsResponse:
 
     rows: list[GeoRowOut] = []
     total_kasus = 0
+    total_hipo = 0
+    total_ikterus = 0
     total_skor_sum = 0.0
     total_tidak_lengkap = 0
     total_risiko_tinggi = 0
@@ -101,6 +105,8 @@ async def build_geo_summary() -> GeoDistrictsResponse:
         kode_wilayah = str(d["kode_wilayah"])
         items = by_kec.get(nama, [])
         jml_kasus = len(items)
+        jml_hipo = sum(1 for x in items if "hipoglikemia" in str(x.get("kasus", "")).lower())
+        jml_ikterus = sum(1 for x in items if "ikterus" in str(x.get("kasus", "")).lower())
         rata_skor = (
             round(sum(float(x.get("skor", 0)) for x in items) / jml_kasus, 1)
             if jml_kasus > 0
@@ -122,6 +128,8 @@ async def build_geo_summary() -> GeoDistrictsResponse:
                 kode_wilayah=kode_wilayah,
                 kecamatan=nama,
                 jml_kasus=jml_kasus,
+                jml_hipoglikemia=jml_hipo,
+                jml_ikterus=jml_ikterus,
                 rata_skor=rata_skor,
                 jml_tidak_lengkap=jml_tidak_lengkap,
                 jml_risiko_tinggi=jml_risiko_tinggi,
@@ -131,6 +139,8 @@ async def build_geo_summary() -> GeoDistrictsResponse:
         )
 
         total_kasus += jml_kasus
+        total_hipo += jml_hipo
+        total_ikterus += jml_ikterus
         total_skor_sum += sum(float(x.get("skor", 0)) for x in items)
         total_tidak_lengkap += jml_tidak_lengkap
         total_risiko_tinggi += jml_risiko_tinggi
@@ -145,6 +155,8 @@ async def build_geo_summary() -> GeoDistrictsResponse:
         kode_wilayah="TOTAL",
         kecamatan="Semua Kecamatan",
         jml_kasus=total_kasus,
+        jml_hipoglikemia=total_hipo,
+        jml_ikterus=total_ikterus,
         rata_skor=total_rata,
         jml_tidak_lengkap=total_tidak_lengkap,
         jml_risiko_tinggi=total_risiko_tinggi,

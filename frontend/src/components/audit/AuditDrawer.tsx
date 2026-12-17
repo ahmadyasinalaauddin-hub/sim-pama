@@ -84,7 +84,7 @@ function buildInitialState(
   return {
     kode_rm: editing ? editing.kode_rm : "",
     tgl_pulang: src?.tgl_pulang || new Date().toISOString().slice(0, 10),
-    kasus: src?.kasus || "SC",
+    kasus: src?.kasus || "Hipoglikemia",
     kecamatan: src?.kecamatan || districts[0]?.nama || "",
     risiko_tinggi: src?.risiko_tinggi ?? false,
     items: defaultItems,
@@ -316,7 +316,7 @@ export default function AuditDrawer({
               <div className="space-y-1">
                 <Label>Kasus *</Label>
                 <div className="grid grid-cols-2 gap-1.5 rounded-md border border-border bg-muted/30 p-1">
-                  {(["SC", "Ikterus"] as KasusType[]).map((k) => (
+                  {(["Hipoglikemia", "Ikterus neonatorum"] as KasusType[]).map((k) => (
                     <Button
                       key={k}
                       type="button"
