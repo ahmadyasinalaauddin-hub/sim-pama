@@ -518,7 +518,7 @@ export default function DataAcuan() {
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="param-jumlah-sc">
-                    Jumlah Persalinan SC (Angka SC: {formatDecimal(angkaScPreview)}%)
+                    Jumlah Kasus Prioritas VK (Proporsi: {formatDecimal(angkaScPreview)}%)
                   </Label>
                   <Input
                     id="param-jumlah-sc"

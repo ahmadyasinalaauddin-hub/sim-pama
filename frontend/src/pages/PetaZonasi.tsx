@@ -138,7 +138,7 @@ export default function PetaZonasi() {
             Peta Zonasi & Sebaran Kasus VK (Geo)
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Unggah peta SHP QGIS dan data jumlah kasus SC & Ikterus Neonatorum
+            Unggah peta SHP QGIS dan data jumlah kasus Hipoglikemia neonatal, Ikterus neonatorum & Asfiksia
             (bayi kuning) untuk langsung menampilkan peta sebaran.
           </p>
         </div>
@@ -199,7 +199,7 @@ export default function PetaZonasi() {
         <CardHeader className="pb-3">
           <CardTitle className="font-heading flex items-center gap-2 text-lg text-primary dark:text-[#D6EEEF]">
             <Upload className="h-5 w-5 text-accent" />
-            Impor Peta QGIS (.shp / .zip / .geojson) & Data Kasus SC / Ikterus
+            Impor Peta QGIS (.shp / .zip / .geojson) & Data Kasus VK
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -276,7 +276,7 @@ export default function PetaZonasi() {
                   {(
                     [
                       ["total_kasus", "Total Kasus"],
-                      ["sc_count", "Kasus SC"],
+                      ["sc_count", "Hipoglikemia neonatal"],
                       ["ikterus_count", "Ikterus Neonatorum"],
                     ] as Array<[DiseaseMetric, string]>
                   ).map(([m, label]) => (

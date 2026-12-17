@@ -189,7 +189,7 @@ export default function Dashboard() {
                   <KpiNumber value={kpis.jml_berkas} />
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Angka SC: {formatDecimal(kpis.angka_sc)}% ({params?.jumlah_sc ?? 0}/
+                  Angka Kasus VK: {formatDecimal(kpis.angka_sc)}% ({params?.jumlah_sc ?? 0}/
                   {params?.total_persalinan ?? 0})
                 </p>
               </CardContent>

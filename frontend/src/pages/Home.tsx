@@ -85,7 +85,7 @@ const MODULE_CARDS: ModuleCardSpec[] = [
     category: "INPUT",
     owner: "Validasi Kode Diagnosis",
     description:
-      "Bandingkan kode ICD-10 tertulis dengan kode acuan otomatis untuk kasus SC dan Asfiksia.",
+      "Bandingkan kode ICD-10 tertulis dengan kode acuan otomatis untuk kasus Hipoglikemia neonatal, Ikterus neonatorum, dan Asfiksia.",
     icon: FileCode2,
     accentColor: "border-t-[#E4572E]",
     badgeStyle: "bg-[#FDF0EC] text-[#C0392B] dark:bg-[#3A1E1A] dark:text-[#F6C9C0]",
@@ -101,7 +101,7 @@ const MODULE_CARDS: ModuleCardSpec[] = [
     category: "PROSES",
     owner: "Analitik Otomatis",
     description:
-      "Kelengkapan per item, ringkasan skor, perbandingan SC vs Asfiksia, dan angka SC periode.",
+      "Kelengkapan per item, ringkasan skor, perbandingan Hipoglikemia neonatal vs Ikterus neonatorum vs Asfiksia, dan proporsi kasus VK.",
     icon: BarChart3,
     accentColor: "border-t-[#E9B44C]",
     badgeStyle: "bg-[#FCF4E4] text-[#8A5B0A] dark:bg-[#3A2D12] dark:text-[#E9B44C]",

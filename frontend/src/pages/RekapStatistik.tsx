@@ -129,7 +129,7 @@ export default function RekapStatistik() {
                 { label: "Berkas Lengkap", val: `${data.score_summary.jml_lengkap} (${formatDecimal(data.score_summary.pct_lengkap)}%)` },
                 { label: "Tidak Lengkap", val: String(data.score_summary.jml_tidak_lengkap) },
                 { label: "Ketepatan ICD-10", val: `${formatDecimal(data.score_summary.pct_ketepatan_kode)}%` },
-                { label: "Angka SC", val: `${formatDecimal(data.score_summary.angka_sc)}%` },
+                { label: "Angka Kasus VK", val: `${formatDecimal(data.score_summary.angka_sc)}%` },
                 { label: "RM Kembali ≤48j", val: `${formatDecimal(data.score_summary.pct_rm_kembali_48j)}%` },
               ].map((m) => (
                 <div
