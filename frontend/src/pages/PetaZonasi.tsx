@@ -158,7 +158,7 @@ export default function PetaZonasi() {
         <CardHeader className="flex flex-col gap-3 pb-3 sm:flex-row sm:items-center sm:justify-between">
           <CardTitle className="font-heading flex items-center gap-2 text-lg text-primary dark:text-[#D6EEEF]">
             <Globe2 className="h-5 w-5 text-[#14808A]" />
-            Peta Interaktif Geografis (Gaya BMKG)
+            Peta Interaktif Geografis
           </CardTitle>
 
           <div className="flex flex-wrap items-center gap-1 rounded-md border border-border bg-muted/40 p-1">
