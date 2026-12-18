@@ -53,24 +53,16 @@ async def recalculate_all_audits() -> None:
 
 async def recalculate_all_codings() -> None:
     """Recompute kode_benar and status on all coding records when diagnoses change."""
+    from routers.coding import _evaluate_coding
+
     diagnoses = await db.diagnoses.find({}, {"_id": 0}).to_list(500)
-    diag_map = {d["nama"]: d["kode_icd10"].upper() for d in diagnoses}
+    diag_map = {d["nama"]: d["kode_icd10"].strip().upper() for d in diagnoses}
 
     codings = await db.codings.find({}, {"_id": 0}).to_list(10000)
     for c in codings:
-        diag_resume = c.get("diagnosis_resume", "")
-        kode_tertulis = (c.get("kode_tertulis") or "").strip().upper()
-        if not diag_resume:
-            kode_benar = ""
-            status = ""
-        else:
-            kode_benar = diag_map.get(diag_resume, "tidak ditemukan")
-            if not kode_tertulis or kode_benar == "tidak ditemukan":
-                status = "" if not kode_tertulis else "Tidak Sesuai"
-            elif kode_tertulis == kode_benar:
-                status = "Sesuai"
-            else:
-                status = "Tidak Sesuai"
+        diag_resume = str(c.get("diagnosis_resume", ""))
+        kode_tertulis = str(c.get("kode_tertulis") or "").strip().upper()
+        kode_benar, status = _evaluate_coding(diag_resume, kode_tertulis, diag_map)
         await db.codings.update_one(
             {"id": c["id"]},
             {"$set": {"kode_benar": kode_benar, "status": status}},

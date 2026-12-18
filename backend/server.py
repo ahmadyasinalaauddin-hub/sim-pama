@@ -19,7 +19,7 @@ from routers.auth import ensure_default_users, router as auth_router  # noqa: E4
 from routers.coding import router as coding_router  # noqa: E402
 from routers.dashboard import router as dashboard_router  # noqa: E402
 from routers.geo import router as geo_router  # noqa: E402
-from routers.reference import router as reference_router  # noqa: E402
+from routers.reference import recalculate_all_codings, router as reference_router  # noqa: E402
 from routers.risk import router as risk_router  # noqa: E402
 from routers.stats import router as stats_router  # noqa: E402
 from routers.system import router as system_router  # noqa: E402
@@ -82,6 +82,8 @@ async def _ensure_initialized() -> None:
             if not await db.diagnoses.find_one({"id": "diag-37"}):
                 await db.diagnoses.delete_many({})
                 await db.diagnoses.insert_many([dict(d) for d in DEFAULT_DIAGNOSES])
+            # Keep stored coding status synchronized with _evaluate_coding
+            await recalculate_all_codings()
         _init_done = True
 
 
